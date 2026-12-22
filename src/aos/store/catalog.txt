@@ -1,0 +1,20 @@
+mate-calc|MATE Calculator|Ofis|Office|Standart, finansal ve bilimsel hesaplamalar.|Standard, financial and scientific calculations.
+foliate|Foliate|Kitaplar|Books|EPUB ve diğer e-kitapları oku.|Read EPUB and other e-books.
+calibre|Calibre|Kitaplar|Books|E-kitap arşivini düzenle ve biçim dönüştür.|Organize and convert e-books.
+thunderbird|Thunderbird|İnternet|Internet|E-posta ve takvim yönetimi.|Manage email and calendars.
+pidgin|Pidgin|İnternet|Internet|Anlık mesajlaşma hesaplarını yönet.|Chat across messaging accounts.
+filezilla|FileZilla|İnternet|Internet|SFTP ve FTP ile dosya aktar.|Transfer files over SFTP and FTP.
+remmina|Remmina|İnternet|Internet|Uzak masaüstü bağlantılarını yönet.|Manage remote desktop connections.
+vlc|VLC|Ses ve video|Audio and video|Ses, video ve ağ yayınlarını oynat.|Play audio, videos and network streams.
+audacity|Audacity|Ses ve video|Audio and video|Çok kanallı ses kaydet ve düzenle.|Record and edit multitrack audio.
+rhythmbox|Rhythmbox|Ses ve video|Audio and video|Müzik arşivini ve çalma listelerini yönet.|Manage music and playlists.
+gnome-sound-recorder|Sound Recorder|Ses ve video|Audio and video|Mikrofondan ses kaydı yap.|Record audio from a microphone.
+gimp|GIMP|Grafik|Graphics|Fotoğraf ve resimleri düzenle.|Edit photographs and images.
+inkscape|Inkscape|Grafik|Graphics|Vektör çizimleri ve SVG belgeleri oluştur.|Create vector drawings and SVG files.
+simple-scan|Document Scanner|Ofis|Office|Bağlı bir tarayıcıdan belge tara.|Scan documents from a connected scanner.
+geany|Geany|Geliştirme|Development|Kaynak kod yaz ve projeleri yönet.|Edit source code and manage projects.
+meld|Meld|Geliştirme|Development|Dosyaları ve klasörleri karşılaştır.|Compare files and directories.
+keepassxc|KeePassXC|Araçlar|Utilities|Parolaları yerel kasada yönet.|Manage passwords in a local vault.
+gnome-clocks|Clocks|Araçlar|Utilities|Alarm, kronometre ve zamanlayıcı.|Alarms, stopwatch and timer.
+gnome-chess|Chess|Oyunlar|Games|Bilgisayara karşı satranç oyna.|Play chess against the computer.
+aisleriot|AisleRiot|Oyunlar|Games|Tek kişilik kart oyunları.|Solitaire card games.

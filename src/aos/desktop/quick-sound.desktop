@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sound settings
+Name[tr]=Ses ayarları
+Icon=audio-volume-high
+Exec=/usr/lib/accessimind-desktop/accessimind-quick sound
+Terminal=false
+Categories=System;

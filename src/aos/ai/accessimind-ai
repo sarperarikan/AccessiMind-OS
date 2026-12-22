@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+    chatgpt) url=https://chatgpt.com/ ;;
+    gemini) url=https://gemini.google.com/app ;;
+    *) exit 2 ;;
+esac
+export ACCESSIBILITY_ENABLED=1 NO_AT_BRIDGE=0
+if [ -x /usr/bin/accessimind-chrome ]; then
+    exec /usr/bin/accessimind-chrome --app="$url"
+fi
+if [ -x /usr/bin/firefox-esr ]; then
+    exec /usr/bin/firefox-esr --new-window "$url"
+fi
+exec xdg-open "$url"

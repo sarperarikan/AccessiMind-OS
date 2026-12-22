@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=AccessiMind App Store
+Name[tr]=AccessiMind Uygulama Mağazası
+Comment=Browse repositories and install local Debian packages
+Comment[tr]=Depolarda arayın ve yerel Debian paketlerini kurun
+Icon=system-software-install
+Exec=/usr/bin/accessimind-store %f
+MimeType=application/vnd.debian.binary-package;application/x-deb;
+Categories=System;PackageManager;
+Terminal=false

@@ -1,0 +1,15 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>System</Name>
+    <Directory>mate-system-tools.directory</Directory>
+    <Include>
+      <Category>Settings</Category>
+      <Filename>accessimind-settings.desktop</Filename>
+      <Filename>accessimind-store.desktop</Filename>
+      <Filename>accessimind-hardware.desktop</Filename>
+      <Filename>accessimind-language.desktop</Filename>
+    </Include>
+  </Menu>
+</Menu>

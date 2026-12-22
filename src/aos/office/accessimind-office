@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+export SAL_USE_VCLPLUGIN=gtk3 SAL_FORCE_ACCESSIBILITY=1
+export NO_AT_BRIDGE=0 ACCESSIBILITY_ENABLED=1
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    tr*) lang=tr; export LANGUAGE=tr ;;
+    en*) lang=en-US; export LANGUAGE=en ;;
+    *) exec /usr/bin/libreoffice "$@" ;;
+esac
+exec /usr/bin/libreoffice --language="$lang" "$@"

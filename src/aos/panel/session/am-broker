@@ -1,0 +1,231 @@
+#!/usr/bin/python3 -u
+import os, selectors, sys, subprocess as sp, ctypes as c
+from pathlib import Path
+import base64, tempfile, time, signal
+import socket, secrets, struct
+
+class HardwareBridge:
+    pages = {b'wifi', b'network', b'bluetooth', b'display', b'sound', b'microphone', b'printers'}
+    pending = None
+    token = None
+
+    def __init__(self, directory, selector):
+        self.sel = selector
+        self.path = directory/'hardware.sock'
+        if directory.is_symlink() or directory.stat().st_uid != os.getuid():
+            raise PermissionError(directory)
+        if self.path.is_socket():
+            self.path.unlink()
+        self.listener = socket.socket(socket.AF_UNIX)
+        self.listener.setblocking(False)
+        old = os.umask(0o177)
+        try:
+            self.listener.bind(str(self.path))
+        finally:
+            os.umask(old)
+        self.listener.listen(4)
+        self.sel.register(self.listener, selectors.EVENT_READ)
+
+    def poll(self, events):
+        if self.pending and time.monotonic() >= self.deadline:
+            self.finish('failed')
+        if self.listener in events:
+            try:
+                peer, _ = self.listener.accept()
+            except OSError:
+                return
+            peer.setblocking(False)
+            uid = struct.unpack('3i', peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1]
+            if self.pending or uid != os.getuid():
+                self.respond(peer, 'busy' if self.pending else 'denied')
+            else:
+                self.pending = peer
+                self.buf = b''
+                self.deadline = time.monotonic() + 3
+                self.sel.register(peer, selectors.EVENT_READ)
+        if self.pending and self.pending in events:
+            try:
+                data = self.pending.recv(32)
+            except BlockingIOError:
+                return
+            except OSError:
+                data = b''
+            self.buf += data
+            if not data or self.token or len(self.buf) > 11:
+                self.finish('failed')
+            elif b'\n' in self.buf:
+                if self.buf[:-1] not in self.pages or self.buf[-1:] != b'\n':
+                    self.finish('failed')
+                    return
+                self.token = secrets.token_hex(12)
+                self.deadline = time.monotonic() + 60
+                print('HARDWARE', self.token, self.buf[:-1].decode('ascii'))
+
+    def reply(self, line):
+        if self.pending and self.token:
+            for result in ('ok', 'denied', 'failed', 'busy'):
+                if line == f'hardware-result {self.token} {result}':
+                    self.finish(result if time.monotonic() < self.deadline else 'failed')
+                    break
+
+    @staticmethod
+    def respond(peer, status):
+        try:
+            peer.sendall((status+'\n').encode('ascii'))
+        except OSError:
+            pass
+        peer.close()
+
+    def finish(self, status):
+        if self.pending:
+            self.sel.unregister(self.pending)
+            self.respond(self.pending, status)
+            self.pending = self.token = None
+
+    def close(self):
+        self.finish('failed')
+        self.sel.unregister(self.listener)
+        self.listener.close()
+        self.path.unlink(missing_ok=True)
+
+tmp = tempfile.TemporaryDirectory(prefix='am-voice-')
+folder = Path(tmp.name)
+server = 'unix:' + str(folder/'native')
+env = dict(os.environ, PULSE_RUNTIME_PATH=tmp.name, PULSE_SERVER=server)
+def spawn(command, **kwargs):
+    return sp.Popen(command, env=env, stdin=sp.DEVNULL, **kwargs)
+pulse = spawn(['pulseaudio','-n','--daemonize=no','--exit-idle-time=15','--use-pid-file=no',
+    '-L','module-native-protocol-unix socket=' + str(folder/'native'),
+    '-L','module-null-sink sink_name=reader format=s16le channels=1 rate=22050'],stdout=sp.DEVNULL)
+for _ in range(80):
+    if (folder/'native').is_socket() or pulse.poll() is not None:
+        break
+    time.sleep(.05)
+if not (folder/'native').is_socket():
+    pulse.terminate()
+    sys.exit('Okuyucu ses kanalı açılamadı.')
+voice = spawn(['parec','-d','reader.monitor','--raw','--format=s16le','--channels=1','--rate=22050','--latency-msec=30'],stdout=sp.PIPE)
+desktop = sp.Popen(['/usr/local/bin/am-desktop',*sys.argv[1:]],env=dict(os.environ,AM_READER_PULSE=server), stdin=sp.DEVNULL, stdout=sp.PIPE,bufsize=0)
+audio = bytearray()
+silent=0
+def forward_audio():
+    global silent
+    chunk = os.read(voice.stdout.fileno(),8192)
+    if not chunk:
+        sel.unregister(voice.stdout)
+        print('VOICE_ERROR')
+        return
+    audio.extend(chunk)
+    while len(audio)>=882:
+        frame = audio[:882]
+        del audio[:882]
+        silent = silent + 1 if not any(frame) else 0
+        if silent>4:
+            continue
+        print('PCM '+base64.b64encode(frame).decode('ascii'))
+os.environ.update(DISPLAY=':75', XAUTHORITY=os.path.expanduser('~/.cache/accessimind-os/Xauthority'))
+sel = selectors.DefaultSelector()
+sys.path.insert(0, '/usr/lib/accessimind-store')
+from store_bridge import StoreBridge
+store = StoreBridge(Path.home()/'.cache/accessimind-os')
+hardware = HardwareBridge(Path.home()/'.cache/accessimind-os', sel)
+sel.register(store.listener, selectors.EVENT_READ)
+sel.register(sys.stdin, selectors.EVENT_READ)
+sel.register(voice.stdout, selectors.EVENT_READ)
+sel.register(desktop.stdout, selectors.EVENT_READ)
+x = c.CDLL('libX11.so.6')
+xt = c.CDLL('libXtst.so.6')
+x.XOpenDisplay.restype = c.c_void_p
+captured = False
+held = set()
+display = None
+def emit(k, down):
+    global display
+    if not display:
+        pointer = x.XOpenDisplay(None)
+        if not pointer:
+            print('KEY_ERROR')
+            return
+        display = c.c_void_p(pointer)
+    xt.XTestFakeKeyEvent(display,k,int(down),0)
+    x.XFlush(display)
+    (held.add if down else held.discard)(k)
+
+def release():
+    if desktop.poll() is None:
+        for key in list(held):
+            emit(key,False)
+
+buf = b''
+try:
+    while desktop.poll() is None:
+        events = [key.fileobj for key,_ in sel.select(.3)]
+        hardware.poll(events)
+        if store.listener in events:
+            peer = store.accept()
+            if peer:
+                sel.register(peer, selectors.EVENT_READ)
+        if store.pending in events:
+            sel.unregister(store.pending)
+            request = store.request()
+            if request:
+                print(request)
+        if voice.stdout in events:
+            forward_audio()
+        if desktop.stdout in events:
+            msg=desktop.stdout.readline()
+            if msg:
+                if msg.strip()==b'READY':
+                    props=sp.check_output(['xinput','list-props','Xephyr virtual keyboard'],env=dict(os.environ,LC_ALL='C'))
+                    if not any(b'Device Enabled' in row and row.rstrip().endswith(b'0') for row in props.splitlines()):
+                        sys.exit('Klavye yalıtımı doğrulanamadı.')
+                print(msg.decode().strip())
+            else:
+                sel.unregister(desktop.stdout)
+        if sys.stdin not in events:
+            continue
+        data = os.read(0,4096)
+        if not data:
+            break
+        *lines,buf = (buf + data).split(b'\n')
+        for raw in lines:
+            line = raw.decode('ascii').strip()
+            if line == 'capture':
+                captured = True
+            elif line == 'stop':
+                captured = False
+                release()
+                sp.run(['/usr/local/bin/am-stop'])
+            elif line.startswith('hardware-result '):
+                hardware.reply(line)
+            elif line.startswith('store-result '):
+                store.reply(line)
+            elif line == 'market':
+                import socket
+                with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as command:
+                    command.sendto(b'market', str(Path.home()/'.cache/accessimind-os/control'))
+            elif line == 'reader':
+                env2 = dict(os.environ,XDG_RUNTIME_DIR=os.path.expanduser('~/.cache/accessimind-os'))
+                sp.run(['/usr/bin/accessimind-session','--replace'],env=env2)
+            elif line == 'release':
+                captured = False
+                release()
+            elif line[:1] in ('d','u') and line[1:].isdigit() and 8 <= int(line[1:]) <= 255:
+                if captured:
+                    emit(int(line[1:]),line[0]=='d')
+            elif line and sp.run(['/usr/local/bin/am-key',line]).returncode:
+                print('KEY_ERROR')
+finally:
+    hardware.close()
+    store.close()
+    release()
+    for child in (desktop,voice,pulse):
+        if child.poll() is None:
+            child.terminate()
+        try:
+            child.wait(5)
+        except sp.TimeoutExpired:
+            child.kill()
+            child.wait()
+    tmp.cleanup()
+sys.exit(desktop.returncode)

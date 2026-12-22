@@ -1,0 +1,238 @@
+#!/usr/bin/python3
+"""Run one private X11/MATE desktop in WSLg. No system-wide autostart."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import secrets
+import shutil
+import signal
+import socket
+import subprocess as sp
+import sys
+import time
+
+BASE = Path.home() / ".cache/accessimind-os"
+AUTH = BASE / "Xauthority"
+CONTROL = BASE / "control"
+DISPLAY = ":75"
+
+
+def profile(requested, cpus, memory):
+    levels = ("low", "balanced", "high")
+    capacity = 0 if cpus <= 2 or memory < 3500 else 1 if cpus < 6 or memory < 7500 else 2
+    return levels[min(levels.index(requested), capacity)]
+
+
+def stop():
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as control:
+        try:
+            control.sendto(b"stop", str(CONTROL))
+        except (FileNotFoundError, ConnectionRefusedError):
+            pass
+
+
+def run(args):
+    try:
+        english = (Path.home() / ".config/accessimind-os/language").read_text().strip() == "en"
+    except OSError:
+        english = False
+    locale = "en_US.UTF-8" if english else "tr_TR.UTF-8"
+    def t(tr, en):
+        return en if english else tr
+
+    if os.getuid() == 0:
+        sys.exit(t("Masaüstü normal kullanıcı hesabı gerektirir.", "Desktop requires a normal user account."))
+    if not (640 <= args.width <= 4096 and 480 <= args.height <= 2400):
+        sys.exit(t("Ekran boyutları geçersiz.", "Invalid display dimensions."))
+    if not os.getenv("AM_PRIVATE_BUS") or not os.getenv("DBUS_SESSION_BUS_ADDRESS"):
+        os.umask(0o077)
+        BASE.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if BASE.is_symlink() or BASE.stat().st_uid != os.getuid():
+            sys.exit(t("Oturum dizini güvenli değil.", "Unsafe session directory."))
+        BASE.chmod(0o700)
+        os.chdir(Path.home())
+        for name in ("DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY", "SESSION_MANAGER",
+                     "LC_ALL", "XAUTHORITY", "AT_SPI_BUS_ADDRESS"):
+            os.environ.pop(name, None)
+        os.environ.update(AM_PRIVATE_BUS="1", XDG_RUNTIME_DIR=str(BASE),
+                          PATH="/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin",
+                          DISPLAY=DISPLAY, XAUTHORITY=str(AUTH), GDK_BACKEND="x11",
+                          QT_QPA_PLATFORM="xcb", LANG=locale, LC_MESSAGES=locale,
+                          LANGUAGE=t("tr", "en"),
+                          PULSE_SERVER="unix:/mnt/wslg/PulseServer",
+                          XDG_SESSION_TYPE="x11", XDG_CURRENT_DESKTOP="MATE",
+                          XDG_SESSION_CLASS="user", DESKTOP_SESSION="mate",
+                          QT_ACCESSIBILITY="1", QT_LINUX_ACCESSIBILITY_ALWAYS_ON="1",
+                          ACCESSIBILITY_ENABLED="1", NO_AT_BRIDGE="0")
+        os.execv("/usr/bin/dbus-run-session", ["dbus-run-session", "--",
+                 "/usr/bin/python3", os.path.abspath(__file__), *sys.argv[1:]])
+    os.environ.pop("AM_PRIVATE_BUS", None)
+    lock = (BASE / "lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(t("AccessiMind OS zaten çalışıyor.", "AccessiMind OS is already running."))
+    cpus = len(os.sched_getaffinity(0))
+    memory = int(Path("/proc/meminfo").read_text().split()[1]) // 1024
+    selected = profile(args.profile, cpus, memory)
+    print(f"PROFILE {selected} {cpus} {memory}", flush=True)
+    control = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    CONTROL.unlink(missing_ok=True)
+    control.bind(str(CONTROL))
+    children = []
+    stopping = False
+
+    def request_stop(*_):
+        nonlocal stopping
+        stopping = True
+
+    def wait(seconds):
+        control.settimeout(seconds)
+        try:
+            cmd = control.recv(16)
+            if cmd == b"stop":
+                request_stop()
+            elif cmd == b"market" and os.path.isfile("/usr/bin/accessimind-store"):
+                launch("/usr/bin/accessimind-store")
+        except socket.timeout:
+            pass
+        if stopping:
+            raise SystemExit(0)
+
+    def launch(*cmd, **options):
+        child = sp.Popen(cmd, stdin=sp.DEVNULL, stdout=sys.stderr, **options)
+        children.append(child)
+        return child
+
+    def call(*cmd):
+        return sp.run(cmd, timeout=5, stdout=sp.DEVNULL).returncode == 0
+
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, request_stop)
+    try:
+        AUTH.unlink(missing_ok=True)
+        AUTH.touch(mode=0o600)
+        sp.run(["xauth", "-f", str(AUTH), "source", "-"],
+               input=f"add {DISPLAY} . {secrets.token_hex(16)}\n", check=True, text=True)
+        host = dict(os.environ, DISPLAY=":0", NO_AT_BRIDGE="1")
+        host.pop("XAUTHORITY")
+        server = launch("Xephyr", DISPLAY, "-no-host-grab", "-title", "AccessiMind OS",
+                        "-screen", f"{args.width}x{args.height}", "-resizeable",
+                        "-nolisten", "tcp", "-noreset", "-auth", str(AUTH), env=host)
+        for _ in range(120):
+            wait(.15)
+            if server.poll() is not None:
+                sys.exit(t("WSLg ekranı açılamadı.", "Could not open the WSLg display."))
+            if call("xdotool", "getdisplaygeometry"):
+                break
+        else:
+            sys.exit(t("Masaüstü ekranı hazır değil.", "Desktop display is not ready."))
+        # Only the panel's explicit XTEST path may deliver keystrokes.
+        if not call("xinput", "disable", "Xephyr virtual keyboard"):
+            sys.exit(t("Klavye yalıtımı kurulamadı.", "Keyboard isolation failed."))
+        layout = os.environ.get("AM_KEYBOARD", "us" if english else "tr")
+        keymap, variant = {"tr": ("tr", ""), "tr:f": ("tr", "f"), "us": ("us", "")}[layout]
+        if not call("setxkbmap", "-layout", keymap, "-variant", variant):
+            sys.exit(t("Klavye düzeni uygulanamadı.", "Could not apply keyboard layout."))
+        use_reader = os.getenv("AM_BOOT_READER", "1") != "0"
+        # Preserve unrelated preferences. Avoid duplicate keyboard bindings.
+        for schema, key, value in [
+            ("org.mate.interface", "accessibility", "true"),
+            ("org.gnome.desktop.interface", "toolkit-accessibility", "true"),
+            ("org.gnome.desktop.a11y.applications", "screen-reader-enabled", str(use_reader).lower()),
+            ("org.mate.interface", "enable-animations", "false"),
+            ("org.mate.Marco.general", "compositing-manager", "false"),
+            ("org.mate.Marco.general", "reduced-resources", str(selected == "low").lower()),
+            ("org.mate.caja.preferences", "show-image-thumbnails",
+             "never" if selected == "low" else "local-only"),
+            ("org.mate.Marco.global-keybindings", "show-desktop", "<Mod4>d"),
+            ("org.mate.Marco.global-keybindings", "panel-run-dialog", "<Mod4>r"),
+            ("org.mate.Marco.global-keybindings", "run-command-terminal", "<Control><Alt>t"),
+            ("org.mate.Marco.global-keybindings", "run-command-10", "<Alt><Mod4>o"),
+            ("org.mate.Marco.keybinding-commands", "command-10", "/usr/bin/accessimind-session --replace"),
+            ("org.mate.SettingsDaemon.plugins.media-keys", "home", "<Mod4>e"),
+        ]:
+            call("gsettings", "set", schema, key, value)
+        for key in ("IsEnabled", "ScreenReaderEnabled"):
+            if not call("dbus-send", "--session", "--print-reply", "--dest=org.a11y.Bus",
+                        "/org/a11y/bus", "org.freedesktop.DBus.Properties.Set",
+                        "string:org.a11y.Status", "string:" + key, "variant:boolean:" + str(key == "IsEnabled" or use_reader).lower()):
+                sys.exit(t("Erişilebilirlik veri yolu açılamadı.", "Could not open accessibility bus."))
+        wm = launch("marco", "--no-composite")
+        wait(.4)
+        launch("/usr/libexec/mate-settings-daemon")
+        reader = launch("/usr/bin/accessimind-session", env=dict(os.environ, PULSE_SERVER=os.environ["AM_READER_PULSE"])) if use_reader else None
+        panel = launch("mate-panel")
+        launch("caja", "--no-default-window", "--force-desktop")
+        bar_path = "/usr/lib/accessimind-desktop/accessimind-taskbar"
+        bar = launch(bar_path) if os.access(bar_path, os.X_OK) else None
+        if not bar and selected != "low" and shutil.which("mate-volume-control-status-icon"):
+            launch("mate-volume-control-status-icon")
+        for _ in range(100):
+            wait(.25)
+            if any(p is not None and p.poll() is not None for p in (wm, panel, reader, server)):
+                sys.exit(t("Masaüstü bileşeni başlatılamadı.", "Could not start desktop component."))
+            if (not use_reader or (BASE / ("accessimind-reader-" + DISPLAY)).is_socket()) and call(
+                    "xdotool", "search", "--onlyvisible", "--class", "mate-panel"):
+                break
+        else:
+            sys.exit(t("Panel veya ekran okuyucu hazır değil.", "Panel or screen reader is not ready."))
+        for option, exe in (("AM_BOOT_MAGNIFIER", "magnifier"), ("AM_BOOT_VISION", "vision")):
+            path = "/usr/bin/accessimind-" + exe
+            if os.getenv(option) == "1" and os.access(path, os.X_OK):
+                launch(path)
+        marker = Path.home() / ".config/accessimind-os/hide-support"
+        prompt = None
+        hidden = os.getenv("AM_HIDE_SUPPORT") == "1"
+        if marker.exists() and not hidden:
+            print("SUPPORT_HIDDEN 1", flush=True)
+        if os.access("/usr/bin/accessimind-welcome", os.X_OK):
+            prompt = launch("/usr/bin/accessimind-welcome",
+                            "--shortcut" if hidden else "--support-session")
+        last_hidden = marker.exists()
+        print("READY", flush=True)
+        while server.poll() is None:
+            wait(1)
+            if prompt is not None and not hidden:
+                closed = prompt.poll() is not None
+                current = marker.exists()
+                if last_hidden != current:
+                    print("SUPPORT_HIDDEN " + str(int(current)), flush=True)
+                    last_hidden = current
+                if closed:
+                    prompt = None
+            if bar and bar.poll() is not None:
+                wait(2)
+                bar = launch(bar_path)
+            if panel.poll() is not None or wm.poll() is not None:
+                sys.exit(t("Panel veya pencere yöneticisi kapandı.", "Panel or window manager exited."))
+    finally:
+        # Keep X alive until MATE and the reader have released their resources.
+        for child in reversed(children[1:]):
+            if child.poll() is None:
+                child.terminate()
+        end = time.monotonic() + 4
+        for child in reversed(children):
+            if child is children[0] and child.poll() is None:
+                child.terminate()
+            try:
+                child.wait(max(.1, end - time.monotonic()))
+            except sp.TimeoutExpired:
+                child.kill()
+                child.wait()
+        AUTH.unlink(missing_ok=True)
+        CONTROL.unlink(missing_ok=True)
+        control.close()
+        lock.close()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--stop"]:
+        stop()
+    else:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("width", type=int)
+        parser.add_argument("height", type=int)
+        parser.add_argument("profile", choices=("low", "balanced", "high"))
+        run(parser.parse_args())

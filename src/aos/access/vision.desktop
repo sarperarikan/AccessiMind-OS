@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Color and contrast
+Name[tr]=Renk ve kontrast
+Exec=/usr/bin/accessimind-vision
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Utility;Accessibility;

@@ -1,0 +1,35 @@
+AccessiMind OS 1.3 • Türkçe başlangıç
+
+Mağaza için Windows+R ile accessimind-store çalıştırın. Ctrl+O yerel paket seçer. F5 depoları yeniler. Ctrl+R ile depo aramasına geçin.
+
+MATE masaüstünde Alt+F1 ile uygulamaları açın. Windows+E dosyaları, Windows+R komut penceresini, Ctrl+Alt+T terminali açar. Windows+D masaüstüne döner.
+
+AccessiMind Reader, Linda ve NVDA kaynaklarından uyarlanmıştır. İlk açılışta karşılama penceresini okuyup Enter ile ilerleyin. Varsayılan okuyucu tuşu Insert. Türkçe ses eSpeak NG ile sağlanır.
+
+Insert+N okuyucu menüsü
+Insert+Tab odak bilgisi
+Insert+Alt+P paneller
+Insert+Alt+F çerçeveler
+Insert+Alt+A eklenti yöneticisi
+Alt+Windows+O okuyucuyu yeniden başlatır
+
+Yalnızca güvendiğiniz Linux uyumlu eklentileri yükleyin. Windows ikili sürücüleri ve kişisel eklenti profilleri dahil değildir.
+
+Windows uygulamasında klavyeyi aktarmak için varsayılan Alt+Shift+G, geri almak için Windows+Shift+G kullanın. Fiziksel kurulumda Windows paneline gerek yoktur.
+
+Bu bağımsız geliştirme sürümü Debian 13 tabanlıdır. Debian projesinin resmî sürümü değildir. Paket telifleri /usr/share/doc altında, okuyucu kaynakları ve envanter /usr/share/doc/accessimind-os içinde bulunur.
+
+Ayarlar menüsünden AccessiMind OS dili'ni seçin veya Windows+R ile accessimind-language çalıştırın. Dil değişikliği için Linux oturumunu yeniden başlatın.
+
+AccessiMind OS 1.1 • English quick start
+
+Open accessimind-store using Windows+R. Ctrl+O opens a local package. F5 refreshes repositories. Ctrl+R switches to repository search.
+
+Press Windows+R and run accessimind-language. Select English, save and restart your Linux session. Your keyboard layout stays the same.
+Alt+F1 opens applications, Windows+E opens files, Ctrl+Alt+T opens a terminal and Windows+D shows the desktop.
+
+AccessiMind Reader derives from Linda and NVDA. Press Enter after reading the welcome screen. Insert is the default reader key.
+Insert+N opens the Reader menu. Insert+Tab reports focus. Insert+Alt+P lists panels, Insert+Alt+F lists frames, and Insert+Alt+A manages add-ons. Install only trusted Linux-compatible add-ons. Alt+Windows+O restarts the reader.
+
+In the Windows app, the default shortcut Alt+Shift+G transfers keyboard control to Linux. Windows+Shift+G returns control to Windows.
+This independent Debian 13 derivative includes package copyright notices in /usr/share/doc and Reader sources in /usr/share/doc/accessimind-os.

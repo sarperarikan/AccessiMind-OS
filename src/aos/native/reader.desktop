@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=AccessiMind Reader
+Name[tr]=AccessiMind Okuyucu
+Type=Application
+NoDisplay=true
+Exec=/usr/bin/accessimind-session
+OnlyShowIn=MATE;
+X-MATE-Autostart-enabled=true

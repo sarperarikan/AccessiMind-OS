@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AccessiMind Reader
+Name[tr]=AccessiMind Okuyucu
+Exec=/usr/bin/accessimind-reader-control
+Icon=audio-volume-high
+Terminal=false
+Categories=Utility;Accessibility;

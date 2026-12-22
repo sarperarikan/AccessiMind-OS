@@ -1,0 +1,76 @@
+#!/usr/bin/python3
+"""Generate single-language desktop help. Leave personal edits in place."""
+import os
+import hashlib
+import subprocess
+from pathlib import Path
+
+en = (os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")).startswith("en")
+guide = """AccessiMind OS
+
+Press Super to open Start. Super+D shows the desktop. Use F6 to cycle through Start, running applications, notifications and desktop. Shift+F6 reverses direction. Use the arrow keys to move and Enter to activate.
+Super+i opens System Settings. Super+E opens files. Super+R opens Run. Ctrl+Alt+T opens a terminal.
+Open accessimind-language in Run to change the language at your next sign-in.
+
+AccessiMind Reader
+Insert+N opens the reader menu. Insert+Tab reports focus.
+Insert+Alt+P lists panels. Insert+Alt+F lists frames.
+Insert+Alt+A opens Add-ons Manager. Alt+Super+O restarts the reader.
+
+This is an independent Debian-based distribution. Licenses and source information are available in /usr/share/doc/accessimind-os.
+""" if en else """AccessiMind OS
+
+Windows tuşu Başlat menüsünü açar. Windows+D masaüstüne geçer. F6 ile Başlat, çalışan uygulamalar, bildirim alanı ve masaüstü arasında dolaşın. Shift+F6 ters yönde ilerler. Ok tuşlarıyla seçin, Enter ile açın.
+Windows+İ sistem ayarlarını, Windows+E dosyaları, Windows+R Çalıştır penceresini, Ctrl+Alt+T uçbirimi açar.
+Bir sonraki oturumda dili değiştirmek için Çalıştır alanına accessimind-language yazın.
+
+AccessiMind Okuyucu
+Insert+N okuyucu menüsünü açar. Insert+Tab odağı bildirir.
+Insert+Alt+P panelleri, Insert+Alt+F çerçeveleri listeler.
+Insert+Alt+A eklenti yöneticisini açar. Alt+Windows+O okuyucuyu yeniden başlatır.
+
+Bu bağımsız dağıtım Debian tabanlıdır. Lisanslar ve kaynak bilgileri /usr/share/doc/accessimind-os dizinindedir.
+"""
+
+def write(name, text):
+    path = desktop / name
+    if path.is_symlink():
+        return
+    marker = Path.home() / ".config/accessimind-os/guide-files" / name
+    marker.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if path.exists() and (not marker.is_file() or not path.is_file() or
+            marker.read_text().strip() != hashlib.sha256(path.read_bytes()).hexdigest()):
+        return
+    if text is None:
+        path.unlink(missing_ok=True)
+        marker.unlink(missing_ok=True)
+    elif not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.write_text(text, encoding="utf-8")
+        marker.write_text(hashlib.sha256(path.read_bytes()).hexdigest())
+
+desktop = Path.home() / "Desktop"
+if Path("/usr/bin/xdg-user-dir").is_file():
+    result = subprocess.run(["xdg-user-dir","DESKTOP"], text=True, capture_output=True, timeout=3)
+    if result.returncode == 0 and result.stdout.strip().startswith("/"):
+        desktop = Path(result.stdout.strip())
+if desktop != Path.home() and desktop.is_dir():
+    write("AccessiMind-OS.txt", guide)
+    details = Path("/usr/share/doc/accessimind-os/original-Eklentiler.txt")
+    if details.is_file():
+        write("Eklentiler.txt" if en else "Add-ons.txt", None)
+        if en:
+            write("Add-ons.txt", """Personal edition. Add-ons are disabled at sign-in. Review redistribution rights before sharing. Account credentials and Windows drivers are not included.
+Insert+Alt+A opens Add-ons Manager. Insert+Alt+H lists add-on commands.
+Insert+Alt+Shift+D reads the current window and focus locally.
+Shift+F11 and Shift+F12 browse speech history. F12 copies a message.
+Insert+Alt+C copies the line, Insert+Alt+W the word and Insert+Alt+U the first link.
+Insert+Ctrl+Tab cycles ObjPad modes. In browse mode use Up and Down to change the type and Left and Right to move. Escape exits.
+Insert+Ctrl+Enter lists accessible objects. Insert+Ctrl+Shift+Space toggles object navigation.
+Insert+G opens GitHub. Insert+Shift+T then H shows translation commands. Online translation shares selected text with the provider.
+Insert+Shift+W starts an accessibility report. A local Ollama server and model are required.
+Insert+Ctrl+Shift+Y opens YouTube live chat. Supply your own API key.
+Insert+Ctrl+Shift+F12 starts AJA Evidence. Local transfer is off by default.
+""")
+        else:
+            text = details.read_text(encoding="utf-8").split("Object navigation / IBM TTS")[0]
+            write("Eklentiler.txt", "AccessiMind OS kişisel sürümü\n" + text.partition("\n")[2].replace("AccessiMind Reader Integration", "AccessiMind Okuyucu bütünleştirmesi"))

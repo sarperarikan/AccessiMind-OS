@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+umask 077
+export OPENDIVE_RUNS_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/opendive/runs"
+cd /opt/accessimind-opendive
+export ACCESSIBILITY_ENABLED=1 NO_AT_BRIDGE=0 OPENDIVE_ALWAYS_LISTEN=0
+if [ "${XDG_SESSION_TYPE:-x11}" = x11 ] && [ -n "${DISPLAY:-}" ]; then
+    export OPENDIVE_X11=1 XDG_SESSION_TYPE=x11 GDK_BACKEND=x11
+fi
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    tr*) lang=tr ;;
+    *) lang=en-US ;;
+esac
+exec ./opendive --lang="$lang" --ozone-platform=x11 --force-renderer-accessibility

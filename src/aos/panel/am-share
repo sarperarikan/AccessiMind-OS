@@ -1,0 +1,28 @@
+#!/bin/bash
+# The launcher passes individual existing Windows directories as argv, never shell text.
+set -euo pipefail
+cd /
+test "$(id -u)" = 0
+test "$(cat /etc/accessimind-release)" = accessimind-os-1
+if ! test -s /etc/machine-id; then dbus-uuidgen > /etc/machine-id; fi
+mkdir -p /mnt/Shared /mnt/Windows
+case "$1" in
+  shared) path=/mnt/Shared ;;
+  optional) path=/mnt/Windows ;;
+  *) exit 2 ;;
+esac
+case "$2" in
+  off) if mountpoint -q "$path"; then umount "$path"; fi; exit ;;
+  ro|rw) mode=$2 ;;
+  *) exit 2 ;;
+esac
+[[ $3 =~ ^[A-Za-z]:\\.+ && $3 != *$'\n'* && $3 != *$'\r'* ]] || exit 3
+if mountpoint -q "$path"; then
+  if [[ $(findmnt -no SOURCE --target "$path") == "$3" && ,$(findmnt -no OPTIONS --target "$path"), == *",$mode,"* ]]; then exit 0; fi
+  umount "$path"
+fi
+mount -t drvfs "$3" "$path" -o "uid=1000,gid=1000,umask=077,nosuid,nodev,$mode"
+if [[ $mode == ro ]] && ! findmnt -no OPTIONS -T "$path" | tr ',' '\n' | grep -qx ro; then
+    umount "$path"
+    exit 4
+fi

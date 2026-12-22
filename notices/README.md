@@ -1,0 +1,15 @@
+# Component sources and notices
+
+AccessiMind OS is an independent Debian-based project. Component names and marks belong to their respective owners. Upstream maintainers do not endorse this build.
+
+## Debian
+
+The ISO package inventory is in [packages.tsv](packages.tsv). [debian-sources.tsv](debian-sources.tsv) lists source package names, versions, SHA-256, byte counts and upstream URLs. The Windows Linux image uses a subset, with [an earlier libzstd version](windows-zstd-sources.tsv). Consult the copyright files under /usr/share/doc in the image for individual terms.
+
+Source file sets span the base Debian, Office and additional Debian source archives in the release. [additional-sources.tsv](additional-sources.tsv) lists the supplementary files. Source archive coverage was checked for Debian package versions. Proprietary firmware may be distributed in binary form by upstream.
+
+## Reader and applications
+
+- [Reader changes and upstream revisions](reader/PROVENANCE.txt), [GPL terms and exceptions](reader/copying.txt), [Nix runtime inventory](reader/paths). AccessiMind-Reader-Source.tar.gz corresponds to the modified reader source stored in the image as linda-source.tar.gz. The Nix runtime inventory is not itself a dependency source archive.
+- [OpenDive license](OpenDive-LICENSE.txt) and [application source](../src/opendive-src).
+- [AI menu](../src/aos/ai) and [Windows panel](../src/aos/panel). Personal add-ons and proprietary synthesizer files are excluded. The public Windows build uses the --public option and requires the separately prepared Linux image.

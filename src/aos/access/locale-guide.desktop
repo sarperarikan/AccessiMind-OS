@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop help files
+Name[tr]=Masaüstü yardım dosyaları
+Exec=/usr/lib/accessimind-desktop/locale-guide
+OnlyShowIn=MATE;
+NoDisplay=true

@@ -1,0 +1,17 @@
+AccessiMind OS 1.0 • Geliştirme ve değerlendirme kalıbı
+
+Debian 13 (trixie) paketlerinden bağımsız olarak oluşturulmuştur. Debian, NV Access ve Linda geliştiricileri tarafından yayımlanmış veya onaylanmış değildir. Debian ve NVDA adları kaynak belirtmek için kullanılmıştır. Her bileşenin kendi dağıtım koşulları geçerlidir.
+
+Debian paketleri: /usr/share/doc/<paket>/copyright ve /usr/share/common-licenses
+Debian kaynak dizini: debian-sources.tsv
+Kurulu Debian paketleri: packages.tsv
+Ekran okuyucu: /usr/share/doc/accessimind-os/linda-source.tar.gz
+GPL ve NVDA istisnaları: copying.txt
+Okuyucu değişiklikleri: PROVENANCE.txt
+Okuyucu bağımlılıkları: paths
+
+OpenEVV motoru ve IBM dil verileri dağıtıma eklenmemiştir. Fiziksel kurulum kalıbı non-free-firmware deposundan paketler içerir. Personal sürümlerinde kişisel eklentiler bulunur. Telif bildirimlerini koruyun. Bu envanter ve kaynak bağlantıları tüm bağımlılıkların karşılık gelen kaynak arşivi veya yazılı kaynak teklifi değildir. Üçüncü kişilere dağıtmadan önce ilgili ikili sürümlerin kaynaklarını, lisanslarını ve yeniden dağıtım koşullarını tamamlayın.
+
+https://www.debian.org/derivatives/
+https://www.debian.org/trademark
+https://github.com/getlinda/linda

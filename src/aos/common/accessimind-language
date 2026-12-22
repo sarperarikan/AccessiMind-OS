@@ -1,0 +1,135 @@
+#!/usr/bin/python3
+"""Select a desktop language. Apply Reader settings once before it opens."""
+from pathlib import Path
+import argparse
+import os
+import re
+import tempfile
+
+PREF = Path.home() / ".config/accessimind-os/language"
+APPLIED = PREF.with_name("reader-language")
+INI = Path.home() / ".config/linda/nvda.ini"
+def current():
+    for key in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        code = os.getenv(key, "").lower()[:2]
+        if code in ("tr", "en"):
+            return code
+    return "tr"
+
+
+LANGS = ({"tr": "Turkish", "en": "English (United States)"} if current() == "en"
+         else {"tr": "Türkçe", "en": "İngilizce (ABD)"})
+
+
+def read(path):
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+
+
+def write(path, data):
+    path.parent.mkdir(mode=0o700, exist_ok=True, parents=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        try:
+            temp.write(data.encode("utf-8"))
+            temp.close()
+            os.replace(temp.name, path)
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+
+
+def update(text, lang):
+    # ConfigObj nested sections are not INI. Only replace the selected keys.
+    lines = text.splitlines()
+    def set_key(section, key, value):
+        start = next((i for i, row in enumerate(lines)
+                      if row.strip() == section), None)
+        if start is None:
+            lines.append(section)
+            start = len(lines)-1
+        end = next((i for i in range(start+1, len(lines))
+                    if lines[i].lstrip().startswith("[")), len(lines))
+        for i in range(start+1, end):
+            if re.match(r"^\s*" + key + r"\s*=", lines[i]):
+                lines[i] = re.sub(r"(=\s*)[^#]*", lambda m: m[1]+value+" ", lines[i]).rstrip()
+                return
+        lines.insert(end, key+" = "+value)
+    set_key("[general]", "language", lang)
+    # Only the existing eSpeak section changes. Keep other speech engines untouched.
+    if any(line.strip() == "[[espeak]]" for line in lines):
+        set_key("[[espeak]]", "voice", "en-us" if lang == "en" else "tr")
+    return "\n".join(lines)+"\n"
+
+
+def sync():
+    # Match this session. A saved choice is applied by Xsession at next sign-in.
+    lang = current()
+    if INI.is_file() and read(APPLIED) == lang:
+        return
+    source = INI if INI.exists() else Path("/etc/skel/.config/linda/nvda.ini")
+    data = source.read_text(encoding="utf-8")
+    bom = "\ufeff" if data.startswith("\ufeff") else ""
+    write(INI, bom+update(data.removeprefix(bom), lang))
+    write(APPLIED, lang+"\n")
+
+
+def choose():
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+    def t(tr, en):
+        return en if current() == "en" else tr
+    dialog = Gtk.Dialog(title=t("AccessiMind OS dili", "AccessiMind OS language"))
+    dialog.set_border_width(14)
+    dialog.add_button(t("_Vazgeç", "_Cancel"), Gtk.ResponseType.CANCEL)
+    dialog.add_button(t("_Kaydet", "_Save"), Gtk.ResponseType.OK)
+    box = dialog.get_content_area()
+    box.set_spacing(10)
+    label = Gtk.Label.new_with_mnemonic(t("_Dil", "_Language"))
+    label.set_xalign(0)
+    combo = Gtk.ComboBoxText()
+    for key, caption in LANGS.items():
+        combo.append(key, caption)
+    combo.set_active_id(read(PREF) or t("tr", "en"))
+    label.set_mnemonic_widget(combo)
+    note = Gtk.Label(label=t(
+        "Masaüstü ve AccessiMind Okuyucu dili bir sonraki oturumda değişir. Klavye düzeni korunur.",
+        "The desktop and Reader language changes at next sign-in. The keyboard layout stays the same."))
+    note.set_max_width_chars(46)
+    note.set_line_wrap(True)
+    combo.get_accessible().set_description(note.get_text())
+    for widget in (label, combo, note):
+        box.add(widget)
+    dialog.show_all()
+    combo.grab_focus()
+    if dialog.run() == Gtk.ResponseType.OK:
+        try:
+            write(PREF, combo.get_active_id()+"\n")
+        except OSError:
+            message = t("Dil kaydedilemedi.", "Could not save language.")
+        else:
+            message = t("Dil kaydedildi. Linux oturumunu yeniden başlatın.",
+                        "Language saved. Restart your Linux session.")
+        alert = Gtk.MessageDialog(transient_for=dialog, buttons=Gtk.ButtonsType.OK, text=message)
+        alert.run()
+        alert.destroy()
+    dialog.destroy()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--sync-reader", action="store_true")
+    group.add_argument("--initial", choices=LANGS)
+    group.add_argument("language", nargs="?", choices=LANGS)
+    args = parser.parse_args()
+    if args.sync_reader:
+        sync()
+    elif args.initial:
+        if not PREF.exists():
+            write(PREF, args.initial+"\n")
+    elif args.language:
+        write(PREF, args.language+"\n")
+    else:
+        choose()

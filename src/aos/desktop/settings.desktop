@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=System Settings
+Name[tr]=Sistem Ayarları
+Comment=Open the MATE Control Center with Windows+I
+Comment[tr]=Windows+I ile MATE Kontrol Merkezi’ni açın
+Keywords=Control Center;Settings;Keyboard;Accessibility;Sound;Display;
+Keywords[tr]=Kontrol Merkezi;Denetim Masası;Ayarlar;Klavye;Erişilebilirlik;Ses;Ekran;
+Exec=mate-control-center
+TryExec=mate-control-center
+Icon=preferences-desktop
+Terminal=false
+OnlyShowIn=MATE;
+Categories=GTK;System;

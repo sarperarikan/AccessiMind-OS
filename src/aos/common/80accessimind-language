@@ -1,0 +1,17 @@
+# Xsession sources this file. Treat saved preferences as data.
+am_language=
+if [ -r "$HOME/.config/accessimind-os/language" ]; then
+    am_language=$(cat "$HOME/.config/accessimind-os/language")
+fi
+case "$am_language" in
+    tr|en) ;;
+    *) case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+        tr*) am_language=tr ;;
+        en*) am_language=en ;;
+    esac ;;
+esac
+case "$am_language" in
+    en) unset LC_ALL; export LANG=en_US.UTF-8 LANGUAGE=en LC_MESSAGES=en_US.UTF-8 ;;
+    tr) unset LC_ALL; export LANG=tr_TR.UTF-8 LANGUAGE=tr LC_MESSAGES=tr_TR.UTF-8 ;;
+esac
+unset am_language

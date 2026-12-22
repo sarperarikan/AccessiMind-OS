@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Support the project
+Name[tr]=Projeyi destekleyin
+Comment=Open Buy Me a Coffee in your web browser
+Comment[tr]=Buy Me a Coffee sayfasını tarayıcıda aç
+Icon=accessimind-support
+Exec=/usr/bin/xdg-open "https://buymeacoffee.com/sarperarikd?new=1"
+Terminal=false
+Categories=Utility;
+StartupNotify=false

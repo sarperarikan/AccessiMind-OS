@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to AccessiMind OS
+Name[tr]=AccessiMind OS’a hoş geldiniz
+Exec=/usr/bin/accessimind-welcome --autostart
+OnlyShowIn=MATE;
+NoDisplay=true
+X-MATE-Autostart-enabled=true

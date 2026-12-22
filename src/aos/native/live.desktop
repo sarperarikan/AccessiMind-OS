@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install AccessiMind OS
+Name[tr]=AccessiMind OS kurulumunu başlat
+Comment=Check system and disks before installing
+Comment[tr]=Kurulum öncesinde sistemi ve diskleri denetle
+Icon=system-software-install
+Exec=/usr/bin/accessimind-install
+Terminal=false
+Categories=System;

@@ -1,0 +1,84 @@
+#!/usr/bin/python3
+"""One reader per graphical session, including the LightDM greeter."""
+import os
+import signal
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+native = ["/usr/bin/accessimind-reader"]
+if os.environ.get("XDG_SESSION_CLASS") == "greeter":
+    language = next((os.getenv(key, "").lower()[:2] for key in ("LC_ALL", "LC_MESSAGES", "LANG")
+                     if os.getenv(key, "").lower()[:2] in ("tr", "en")), "tr")
+    profile = Path("/etc/accessimind-reader") / ("greeter-" + language)
+    if not profile.is_dir():
+        profile = profile.with_name("greeter")
+    native += ["--secure", "--minimal", "--disable-addons",
+               "--config-path", str(profile)]
+rescue = ["/usr/bin/orca", "--replace", "--no-setup"]
+runtime = Path(os.getenv("XDG_RUNTIME_DIR") or Path.home() / ".cache")
+runtime.mkdir(mode=0o700, exist_ok=True)
+address = str(runtime / ("accessimind-reader-" + os.getenv("DISPLAY", "").replace("/", "_")))
+command = b"rescue" if "--rescue" in sys.argv else b"restart" if "--replace" in sys.argv else b"start"
+control = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+try:
+    control.sendto(command, address)
+    sys.exit(0)
+except FileNotFoundError:
+    pass
+except ConnectionRefusedError:
+    os.unlink(address)
+control.bind(address)
+control.settimeout(.4)
+
+
+def stop(*args):
+    raise SystemExit(0)
+
+
+def terminate(child):
+    if child and child.poll() is None:
+        child.terminate()
+        try:
+            child.wait(3)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+
+
+child = None
+signal.signal(signal.SIGTERM, stop)
+signal.signal(signal.SIGHUP, stop)
+# The previous Reader must have exited before editing its settings.
+if os.environ.get("XDG_SESSION_CLASS") != "greeter":
+    import contextlib
+    with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+        subprocess.run(["/usr/bin/accessimind-language", "--sync-reader"], timeout=3)
+
+try:
+    while True:
+        program = rescue if command == b"rescue" else native
+        try:
+            child = subprocess.Popen(program)
+        except OSError:
+            if program is rescue:
+                raise
+            command = b"rescue"
+            continue
+        while child.poll() is None:
+            try:
+                command = control.recv(32)
+            except socket.timeout:
+                continue
+            if command in (b"restart", b"rescue"):
+                terminate(child)
+                break
+        else:
+            if program is rescue or child.returncode == 0:
+                break
+            command = b"rescue"
+finally:
+    terminate(child)
+    control.close()
+    os.unlink(address)

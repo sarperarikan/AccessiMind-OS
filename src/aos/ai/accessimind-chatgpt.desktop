@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ChatGPT
+Comment=Open ChatGPT in a web app window
+Comment[tr]=ChatGPT web uygulamasını aç
+Exec=/usr/bin/accessimind-ai chatgpt
+Icon=internet-chat
+Terminal=false
+Categories=X-AccessiMind-AI;

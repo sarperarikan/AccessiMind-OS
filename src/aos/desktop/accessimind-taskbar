@@ -1,0 +1,225 @@
+#!/usr/bin/python3
+"""Keyboard-first MATE desktop bar. Window titles stay in the session."""
+import os
+import sys
+import subprocess
+import fcntl
+import gi
+gi.require_version("Gtk","3.0")
+gi.require_version("Wnck","3.0")
+gi.require_version("GdkX11","3.0")
+from gi.repository import Gio, Gtk, Gdk, GdkX11, GLib, Wnck, Pango
+from Xlib import X, Xatom, display, error
+from shellkeys import ShellKeys
+from shelltray import Tray
+from shelllayout import layout
+
+tr = os.environ.get('LC_MESSAGES',os.environ.get('LANG','')).startswith('tr')
+def t(turkish,english):
+    return turkish if tr else english
+
+CSS = b"""
+#am-bar { background-color:#172437; color:#fff; }
+#am-bar button { background:#172437; border:2px solid transparent; padding:3px 6px;
+  border-radius:5px; color:#fff; box-shadow:none; text-shadow:none; min-height:22px; min-width:16px; }
+#am-bar button label { color:inherit; }
+#am-bar button:hover { background:#355579; }
+#am-bar button.active { background:#294764; border-bottom-color:#6ed6ff; }
+#am-bar button:focus { background:#24476e; border-color:#ffe17b; outline:none; }
+#am-bar #start { background:#135b90; font-weight:bold; padding:3px 12px; }
+#am-bar separator { background:#617087; min-width:1px; }
+"""
+
+class Bar(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=t("Görev çubuğu","Taskbar"))
+        self.set_wmclass("accessimind-taskbar","AccessimindTaskbar")
+        self.set_type_hint(Gdk.WindowTypeHint.DOCK)
+        self.set_name('am-bar')
+        self.set_decorated(False)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_keep_above(True)
+        self.set_focus_on_map(False)
+        self.stick()
+        self.set_accept_focus(True)
+        css=Gtk.CssProvider()
+        css.load_from_data(CSS)
+        self.appearance=Gio.Settings.new("org.mate.interface")
+        def update_theme(*_):
+            theme=self.appearance.get_string("gtk-theme")
+            Gtk.StyleContext.remove_provider_for_screen(self.get_screen(),css)
+            if theme not in ("HighContrast","HighContrastInverse","BlackMATE","Adwaita","Blue-Submarine","Green-Submarine") and not theme.startswith("AccessiMindVision"):
+                Gtk.StyleContext.add_provider_for_screen(self.get_screen(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.appearance.connect("changed::gtk-theme",update_theme)
+        update_theme()
+        self.screen=Wnck.Screen.get_default()
+        self.screen.force_update()
+        self.x=display.Display()
+        self.keys=ShellKeys(self.cycle,self.start)
+        self.row=Gtk.Box(spacing=3)
+        self.add(self.row)
+        self.first=Gtk.Button.new_with_label(t("Başlat","Start"))
+        self.first.set_image(Gtk.Image.new_from_icon_name("view-grid-symbolic",Gtk.IconSize.MENU))
+        self.first.set_always_show_image(True)
+        self.first.set_name("start")
+        self.first.connect("clicked",lambda *_: self.start())
+        self.row.pack_start(self.first,False,False,0)
+        self.tasks=Gtk.Box(spacing=2,homogeneous=True)
+        self.tasks.get_accessible().set_name(t("Görev çubuğu","Taskbar"))
+        self.scroll=Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.EXTERNAL,Gtk.PolicyType.NEVER)
+        self.scroll.set_shadow_type(Gtk.ShadowType.NONE)
+        self.scroll.add(self.tasks)
+        self.row.pack_start(self.scroll,True,True,1)
+        self.row.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL),False,False,1)
+        self.tray=Tray(tr)
+        self.tray.get_accessible().set_name(t("Bildirim alanı","Notification area"))
+        self.row.pack_start(self.tray,False,False,1)
+        self.connect("key-press-event",self.key)
+        self.connect("destroy",lambda *_: Gtk.main_quit())
+        self.signature=None
+        self.bounds=None
+        self.update()
+        self.show_all()
+        self.keys.watch_dock(self.get_window().get_xid())
+        GLib.timeout_add(1100, self.keys.watch_proxy)
+        GLib.timeout_add(600,self.update)
+        self.screen.connect('active-window-changed',lambda *_:self.update())
+        self.screen.connect('window-opened',lambda *_:GLib.idle_add(self.once))
+        self.screen.connect('window-closed',lambda *_:GLib.idle_add(self.once))
+
+    def once(self):
+        self.update()
+        return False
+
+    def start(self):
+        # MATE positions the application menu at the pointer. Put a
+        # keyboard-opened menu next to Start, just like a mouse click.
+        x,y,_,_=self.bounds
+        subprocess.Popen(["xdotool","mousemove",str(x+5),str(y+5),"key","alt+F1"],stdin=subprocess.DEVNULL)
+
+    def desktop(self):
+        self.screen.toggle_showing_desktop(True)
+        def focus():
+            for w in self.screen.get_windows():
+                if w.get_window_type()==Wnck.WindowType.DESKTOP:
+                    self.x.create_resource_object("window",w.get_xid()).set_input_focus(
+                        X.RevertToParent,X.CurrentTime,onerror=error.CatchError())
+                    self.x.flush()
+                    break
+            return False
+        GLib.timeout_add(90,focus)
+
+    def areas(self):
+        return [[self.first],self.tasks.get_children(),[b for b in self.tray.buttons if b.get_visible() and b.get_sensitive()]]
+
+    def focus_button(self,button):
+        stamp=GdkX11.x11_get_server_time(self.get_window())
+        self.present_with_time(stamp)
+        self.get_window().focus(stamp)
+        button.grab_focus()
+
+    def cycle(self,direction):
+        groups=self.areas()
+        index=next((i for i,g in enumerate(groups,1) if self.get_focus() in g),0) if self.is_active() else 0
+        dest=(index+direction)%4
+        if not dest:
+            self.desktop()
+        elif groups[dest-1]:
+            self.focus_button(groups[dest-1][0])
+
+    def key(self,widget,event):
+        if event.keyval==Gdk.KEY_Escape:
+            self.desktop()
+            return True
+        groups=self.areas()
+        buttons=sum(groups,[]) if event.keyval in (Gdk.KEY_Tab,Gdk.KEY_ISO_Left_Tab) else next((g for g in groups if self.get_focus() in g),[])
+        if not buttons or self.get_focus() not in buttons: return False
+        if event.keyval in (Gdk.KEY_Left,Gdk.KEY_Right,Gdk.KEY_Tab,Gdk.KEY_ISO_Left_Tab,Gdk.KEY_Home,Gdk.KEY_End):
+            i=buttons.index(self.get_focus())
+            i=0 if event.keyval==Gdk.KEY_Home else -1 if event.keyval==Gdk.KEY_End else (i+(-1 if event.keyval in (Gdk.KEY_Left,Gdk.KEY_ISO_Left_Tab) else 1))%len(buttons)
+            buttons[i].grab_focus()
+            return True
+        return False
+
+    def activate(self,button,w):
+        stamp=GdkX11.x11_get_server_time(self.get_window())
+        if w.is_active() and not w.is_minimized():
+            w.minimize()
+            return
+        if w.get_workspace() and self.screen.get_active_workspace() and not w.is_on_workspace(self.screen.get_active_workspace()):
+            w.get_workspace().activate(stamp)
+        if w.is_minimized(): w.unminimize(stamp)
+        w.activate(stamp)
+
+    def update(self):
+        geo=self.get_display().get_primary_monitor() or self.get_display().get_monitor(0)
+        if not geo: return True
+        m=geo.get_geometry()
+        windows=[]
+        right=0
+        for w in self.screen.get_windows():
+            if w.get_window_type()==Wnck.WindowType.DOCK and (w.get_class_group_name() or '').lower()=='mate-panel':
+                x,y,width,height=w.get_geometry()
+                if width<m.width//2 and y>=m.y+m.height-100:
+                    right=max(right,width)
+            if not w.is_skip_tasklist() and w.get_window_type() in (Wnck.WindowType.NORMAL,Wnck.WindowType.DIALOG):
+                windows.append(w)
+        width=m.width-right
+        height=max(42,self.row.get_preferred_height()[0])
+        bounds=(m.x,m.y+m.height-height,width,height)
+        if bounds!=self.bounds:
+            self.bounds=bounds
+            self.move(*bounds[:2])
+            self.resize(width,height)
+            self.realize()
+            window=self.x.create_resource_object("window",self.get_window().get_xid())
+            bottom=self.x.screen().height_in_pixels-bounds[1]
+            strut=[0,0,0,bottom,0,0,0,0,0,0,m.x,m.x+width-1]
+            window.change_property(self.x.intern_atom('_NET_WM_STRUT_PARTIAL'),Xatom.CARDINAL,32,strut)
+            self.x.flush()
+        signature=[w.get_xid() for w in windows]
+        if self.signature!=signature:
+            old=self.get_focus()
+            index=self.tasks.get_children().index(old) if old in self.tasks.get_children() else None
+            self.signature=signature
+            for button in self.tasks.get_children(): button.destroy()
+            for w in windows:
+                b=Gtk.Button()
+                b.set_image(Gtk.Image.new_from_pixbuf(w.get_mini_icon()))
+                b.set_always_show_image(True)
+                b.set_label(" ")
+                b.connect("clicked",self.activate,w)
+                self.tasks.pack_start(b,True,True,0)
+            if not windows:
+                b=Gtk.Button.new_with_label(t("Görev çubuğu · Masaüstünü göster","Taskbar · Show desktop"))
+                b.connect("clicked",lambda *_: self.desktop())
+                self.tasks.pack_start(b,True,True,0)
+            self.tasks.show_all()
+            if index is not None:self.tasks.get_children()[min(index,len(self.tasks.get_children())-1)].grab_focus()
+        for b,w in zip(self.tasks.get_children(),windows):
+            title=w.get_name() or w.get_class_group_name()
+            if b.get_label()!=title:
+                b.set_label(title)
+                b.set_tooltip_text(title)
+                b.get_accessible().set_name(t("Görev çubuğu, ","Taskbar, ")+title)
+                def ellipsis(child):
+                    if isinstance(child,Gtk.Label):
+                        child.set_ellipsize(Pango.EllipsizeMode.END)
+                        child.set_max_width_chars(24)
+                    elif isinstance(child,Gtk.Container): child.foreach(ellipsis)
+                ellipsis(b)
+            style=b.get_style_context()
+            if w.is_active():style.add_class('active')
+            else:style.remove_class('active')
+        return True
+
+if __name__=="__main__":
+    handle=open(os.path.join(GLib.get_user_runtime_dir(),"am-taskbar-"+os.getenv("DISPLAY",":0").replace("/","_")+".lock"),"a")
+    try: fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError: sys.exit(0)
+    bar=Bar()
+    layout()
+    try: Gtk.main()
+    finally: bar.keys.close()

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Google Chrome
+Name[tr]=Google Chrome'u internetten kur
+Comment[tr]=Google deposundan indirir ve AccessiMind Reader ile çalışacak şekilde ayarlar
+Terminal=true
+Categories=Network;WebBrowser;
+Exec=sudo /usr/local/sbin/accessimind-install-chrome

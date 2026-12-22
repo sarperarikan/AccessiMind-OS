@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi settings
+Name[tr]=Wi-Fi ayarları
+Icon=network-wireless
+Exec=/usr/lib/accessimind-desktop/accessimind-quick wifi
+Terminal=false
+Categories=System;

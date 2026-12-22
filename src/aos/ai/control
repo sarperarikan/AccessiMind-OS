@@ -1,0 +1,8 @@
+Package: accessimind-ai-menu
+Version: 1.0-1
+Section: x11
+Priority: optional
+Architecture: all
+Maintainer: AccessiMind OS <accessimind@localhost>
+Depends: mate-menus, xdg-utils
+Description: ChatGPT and Gemini web launchers for the MATE applications menu

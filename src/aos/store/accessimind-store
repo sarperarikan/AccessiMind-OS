@@ -1,0 +1,424 @@
+#!/usr/bin/python3
+"""Keyboard-first app catalog for AccessiMind OS. Never run the UI as root."""
+import os
+import sys
+from pathlib import Path
+from threading import Thread
+import unicodedata
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Atk", "1.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Atk, Gdk, GLib, Gtk
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from store_backend import catalog, refresh, transact, repo_search, repository_sources, inspect_deb, install_deb
+
+locale = next((os.environ[k] for k in ("LC_ALL", "LC_MESSAGES", "LANG")
+               if os.environ.get(k)), "tr")
+
+
+def t(tr, en):
+    return tr if locale.startswith("tr") else en
+
+
+def normalize(text):
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                   if not unicodedata.combining(c)).replace("ı", "i")
+
+
+class Store(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=t("AccessiMind Uygulama Mağazası", "AccessiMind App Store"))
+        self.set_default_size(690, 500)
+        self.set_border_width(12)
+        self.set_icon_name("system-software-install")
+        self.connect("destroy", lambda *_: Gtk.main_quit())
+        self.connect("delete-event", self.prevent_close)
+        self.connect("key-press-event", self.keys)
+        self.busy = False
+        self.apps = {}
+        self.index = {}
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.add(box)
+        self.search = Gtk.Entry()
+        self.search.set_placeholder_text(t("Uygulama veya paket adı", "App or package name"))
+        self.search.connect("changed", self.filter)
+        self.search.connect("activate", self.submit)
+        self.query = None
+        self.pending_file = sys.argv[1] if len(sys.argv)==2 else None
+        self.repo = Gtk.CheckButton.new_with_mnemonic(t("_Depolarda ara (Ctrl+R)", "Search re_positories (Ctrl+R)"))
+        self.repo.connect("toggled", self.switch)
+        self.open_button = Gtk.Button.new_with_mnemonic(t(".deb a_ç (Ctrl+O)", "_Open .deb (Ctrl+O)"))
+        self.open_button.connect("clicked", self.choose)
+        self.sources = Gtk.Button.new_with_mnemonic(t("Depo li_stesi", "So_urces"))
+        self.sources.connect("clicked", self.list_sources)
+        tools = Gtk.Box(spacing=8)
+        for control in [self.repo, self.sources, self.open_button]:
+            tools.pack_start(control, False, False, 0)
+        box.pack_start(tools, False, False, 0)
+        self.category = Gtk.ComboBoxText()
+        self.category.connect("changed", self.filter)
+        self.installed = Gtk.CheckButton.new_with_mnemonic(t("Yalnızca k_urulu", "_Installed only"))
+        self.installed.connect("toggled", self.filter)
+
+        for caption, field in [(t("_Ara", "_Search"), self.search),
+                               (t("Ka_tegori", "_Category"), self.category)]:
+            row = Gtk.Box(spacing=8)
+            label = Gtk.Label.new_with_mnemonic(caption)
+            label.set_mnemonic_widget(field)
+            field.get_accessible().set_name(label.get_text())
+            row.pack_start(label, False, False, 0)
+            row.pack_start(field, True, True, 0)
+            box.pack_start(row, False, False, 0)
+        row.pack_start(self.installed, False, False, 0)
+
+        self.model = Gtk.ListStore(str, str)
+        self.view = Gtk.TreeView(model=self.model, headers_visible=False, enable_search=False)
+        self.view.get_accessible().set_name(t("Uygulamalar", "Applications"))
+        self.view.get_selection().connect("changed", self.selection_changed)
+        self.view.connect("row-activated", self.details)
+        column = Gtk.TreeViewColumn(t("Uygulama", "Application"), Gtk.CellRendererText(), text=0)
+        self.view.append_column(column)
+        pane = Gtk.ScrolledWindow()
+        pane.add(self.view)
+        box.pack_start(pane, True, True, 0)
+        self.status = Gtk.Label(xalign=0)
+        self.status.set_line_wrap(True)
+        self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
+        box.pack_start(self.status, False, False, 0)
+        actions = Gtk.Box(spacing=10)
+        self.details_button = Gtk.Button.new_with_mnemonic(t("A_yrıntılar", "_Details"))
+        self.details_button.connect("clicked", self.details)
+        self.action = Gtk.Button.new_with_mnemonic(t("Yükl_e", "_Install app"))
+        self.action.connect("clicked", self.confirm)
+        self.reload = Gtk.Button.new_with_mnemonic(t("Ye_nile (F5)", "_Refresh (F5)"))
+        self.reload.connect("clicked", self.refresh)
+        for button in (self.details_button, self.action, self.reload):
+            actions.pack_start(button, False, False, 0)
+        close = Gtk.Button.new_with_mnemonic(t("Ka_pat", "C_lose"))
+        close.connect("clicked", lambda *_: self.close())
+        actions.pack_end(close, False, False, 0)
+        box.pack_start(actions, False, False, 0)
+        hint = Gtk.Label(label=t("Ctrl+F ile arayın. Aşağı okla listeye geçin. Enter ile ayrıntıları açın.",
+                                 "Ctrl+F searches. Down moves to results. Enter opens details."), xalign=0)
+        hint.set_line_wrap(True)
+        self.help = hint.get_text()
+        self.search.get_accessible().set_description(self.help)
+        box.pack_start(hint, False, False, 0)
+        self.show_all()
+        self.search.grab_focus()
+        self.run_job(t("Katalog açılıyor…", "Loading catalog…"))
+
+    def keys(self, widget, event):
+        key = event.keyval
+        if event.state & Gdk.ModifierType.CONTROL_MASK and key in (Gdk.KEY_o, Gdk.KEY_O):
+            self.choose()
+        elif event.state & Gdk.ModifierType.CONTROL_MASK and key in (Gdk.KEY_r, Gdk.KEY_R):
+            if not self.busy:
+                self.repo.set_active(not self.repo.get_active())
+        elif key == Gdk.KEY_F5:
+            self.refresh()
+        elif event.state & Gdk.ModifierType.CONTROL_MASK and key in (Gdk.KEY_f, Gdk.KEY_F):
+            self.search.grab_focus()
+            self.search.select_region(0, -1)
+        elif self.search.has_focus() and key == Gdk.KEY_Down:
+            self.focus_list()
+        elif key == Gdk.KEY_Escape:
+            self.close()
+        else:
+            return False
+        return True
+
+    def submit(self, *_):
+        if self.busy:
+            return
+        if self.repo.get_active() and self.search.get_text().strip() != self.query:
+            if not self.search.get_text().strip():
+                self.dialog(self.status.get_text())
+            else:
+                self.run_job(t("Depolar aranıyor…", "Searching repositories…"))
+        else:
+            self.focus_list()
+
+    def switch(self, *_):
+        self.query = None
+        self.search.set_placeholder_text(t("Paket adı yazın ve Enter tuşuna basın", "Enter a package name and press Enter")
+                                        if self.repo.get_active() else t("Uygulama veya paket adı", "App or package name"))
+        self.search.set_text("")
+        self.installed.set_active(False)
+        self.run_job(t("Liste açılıyor…", "Loading list…"))
+
+    def choose(self, *_):
+        if self.busy:
+            return
+        chooser = Gtk.FileChooserDialog(title=t("Debian paketi seçin", "Choose a Debian package"),
+                                        transient_for=self, modal=True, action=Gtk.FileChooserAction.OPEN)
+        chooser.add_buttons(t("_Vazgeç", "_Cancel"), Gtk.ResponseType.CANCEL, t("_Aç", "_Open"), Gtk.ResponseType.OK)
+        chooser.set_default_response(Gtk.ResponseType.OK)
+        chooser.set_local_only(True)
+        if Path("/mnt/Shared").is_dir():
+            chooser.set_current_folder("/mnt/Shared")
+            chooser.set_title(t("Debian paketi seçin · Windows paylaşımı /mnt/Shared",
+                                "Choose a Debian package · Windows share /mnt/Shared"))
+        files = Gtk.FileFilter()
+        files.set_name(t("Debian paketleri (*.deb)", "Debian packages (*.deb)"))
+        files.add_pattern("*.[dD][eE][bB]")
+        chooser.add_filter(files)
+        path = chooser.get_filename() if chooser.run() == Gtk.ResponseType.OK else None
+        chooser.destroy()
+        self.open_button.grab_focus()
+        if path:
+            self.inspect(path)
+
+    def list_sources(self, *_):
+        if not self.busy:
+            self.preview(t("Etkin depolar", "Active repositories"), repository_sources,
+                         lambda info: self.dialog(t("Etkin depolar", "Active repositories"), info), self.sources)
+
+    def inspect(self, path):
+        if Path(path).suffix.lower() != ".deb":
+            self.dialog(t("Yalnızca .deb dosyaları açılabilir.", "Only .deb files can be opened."), error=True)
+            self.open_button.grab_focus()
+            return
+        self.preview(t("Paket inceleniyor…", "Inspecting package…"), lambda: inspect_deb(path),
+                     lambda info: self.confirm_file(path, info), self.open_button)
+
+    def preview(self, title, fetch, show, control):
+        def finish(data, error):
+            self.set_busy(False)
+            self.filter()
+            control.grab_focus()
+            if error:
+                self.dialog(t("İşlem başarısız", "Operation failed"), error, error=True)
+            else:
+                show(data)
+            return False
+
+        def worker():
+            try:
+                data = fetch()
+            except Exception as exc:
+                GLib.idle_add(finish, None, str(exc) or t("Bilgi alınamadı.", "Information unavailable."))
+            else:
+                GLib.idle_add(finish, data, None)
+
+        self.set_busy(True, title)
+        Thread(target=worker, daemon=True).start()
+
+    def confirm_file(self, path, info):
+        digest = info["sha256"]
+        warning = t("Yalnızca güvendiğiniz paketleri kurun. Paket imzasız olabilir. Betikler yönetici olarak çalışabilir. Değişiklik tüm hesapları etkiler.",
+                    "Install only trusted files. Packages may be unsigned. Scripts may run as administrator. Changes affect all users.")
+        if Path("/usr/local/bin/am-broker").exists():
+            warning += t(" Windows panelinde onay gerekebilir.", " Windows may ask for confirmation.")
+        message = "\n".join([warning, t("Paket ", "Package ") + info["package"],
+                             t("Sürüm ", "Version ") + info["version"],
+                             t("Mimari ", "Architecture ") + info["architecture"],
+                             t("Boyut ", "Size ") + str(info["size"]), str(path),
+                             "SHA-256 " + digest, info["description"]])
+        if self.dialog(t("Yerel .deb paketi kurulsun mu?", "Install local .deb package?"), message,
+                       t("_Yükle", "_Install")):
+            self.run_job(t("Paket kuruluyor…", "Installing package…"), install_deb, path, digest)
+
+    def focus_list(self, *_):
+        if len(self.model):
+            self.view.grab_focus()
+        elif not self.busy:
+            self.dialog(self.status.get_text())
+
+    def prevent_close(self, *_):
+        if self.busy:
+            self.status.set_text(t("İşlem bitene kadar bekleyin.", "Please wait for the operation to finish."))
+        return self.busy
+
+    def selected(self):
+        model, it = self.view.get_selection().get_selected()
+        return self.apps.get(model[it][1]) if it else None
+
+    def selection_changed(self, *_):
+        item = self.selected()
+        self.details_button.set_sensitive(bool(item and not self.busy))
+        removable = item and item.get("removable", not self.repo.get_active())
+        self.action.set_sensitive(bool(item and not self.busy and (removable if item["installed"] else item["version"])))
+        if item:
+            remove = bool(item["installed"])
+            self.action.set_label((t("_Kaldır", "Re_move") if removable else t("Kurulu", "Installed"))
+                                  if remove else t("Yükl_e", "Ins_tall"))
+            self.action.get_accessible().set_description(item["name"])
+
+    def filter(self, *_, prefer=None):
+        if self.busy:
+            return
+        repo = self.repo.get_active()
+        stale = repo and self.search.get_text().strip() != self.query
+        query = [] if repo else normalize(self.search.get_text()).split()
+        category = self.category.get_active_text() if self.category.get_active() > 0 else None
+        self.model.clear()
+        target = 0
+        for key, item in (() if stale else self.apps.items()):
+            if (category and category != item["category"]) or (
+                    self.installed.get_active() and not item["installed"]):
+                continue
+            if not all(word in self.index[key] for word in query):
+                continue
+            state = (t("Kurulu", "Installed") if item["installed"] else
+                     t("Yüklenebilir", "Available") if item["version"] else
+                     t("Sürüm bulunamadı", "Unavailable"))
+            if prefer == key:
+                target = len(self.model)
+            self.model.append([f'{item["name"]} — {state}', key])
+        n = len(self.model)
+        if n:
+            self.view.set_cursor(Gtk.TreePath.new_from_indices([target]))
+        self.selection_changed()
+        text = (t(f"{n} uygulama", "1 app" if n == 1 else f"{n} apps") if n else
+                t("Sonuç bulunamadı. Aramayı veya süzgeçleri değiştirin.",
+                  "No results. Change your search or filters."))
+        if n and any(not r["version"] and not r["installed"] for r in self.apps.values()):
+            text += t(". İlk kurulumda paket listesini F5 ile yenileyin.", ". On first use, press F5 to refresh package lists.")
+        if repo and n == 100:
+            text += t(". İlk 100 sonuç gösteriliyor. Aramayı daraltın.", ". Showing the first 100 results. Narrow your search.")
+        if stale or (repo and not self.query):
+            text = t("Depolarda aramak için bir paket adı yazıp Enter tuşuna basın. İlk kullanımda F5 ile yenileyin.",
+                     "Enter a package name and press Enter to search repositories. Refresh with F5 on first use.")
+        self.status.set_text(text)
+        self.view.get_accessible().set_name(t("Uygulamalar, ", "Applications, ") + text)
+
+    def dialog(self, title, text="", confirm=None, error=False):
+        kind = Gtk.MessageType.ERROR if error else (Gtk.MessageType.QUESTION if confirm else Gtk.MessageType.INFO)
+        popup = Gtk.MessageDialog(transient_for=self, modal=True, message_type=kind, text=title)
+        popup.set_title(self.get_title())
+        if text:
+            popup.format_secondary_text(text)
+            # Preserve long digests, paths and multi-line source lists at 640px height.
+            if len(text)>260 or text.count("\n")>6:
+                area = popup.get_message_area()
+                label = area.get_children()[-1]
+                if isinstance(label, Gtk.Label):
+                    label.set_selectable(True)
+                    label.set_max_width_chars(52)
+                    label.set_line_wrap(True)
+                    label.set_line_wrap_mode(2)
+                    area.remove(label)
+                    scroll = Gtk.ScrolledWindow()
+                    scroll.set_size_request(390, 210)
+                    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+                    scroll.add(label)
+                    area.pack_start(scroll, True, True, 0)
+                    scroll.show_all()
+                    popup.get_accessible().set_description(text)
+        if confirm:
+            cancel = popup.add_button(t("_Vazgeç", "_Cancel"), Gtk.ResponseType.CANCEL)
+            popup.add_button(confirm, Gtk.ResponseType.OK)
+            popup.set_default_response(Gtk.ResponseType.CANCEL)
+            cancel.grab_focus()
+        else:
+            popup.add_button(t("_Tamam", "_OK"), Gtk.ResponseType.OK)
+            popup.set_default_response(Gtk.ResponseType.OK)
+        result = popup.run()
+        popup.destroy()
+        return result == Gtk.ResponseType.OK
+
+    def details(self, *_):
+        item = self.selected()
+        if not item or self.busy:
+            return
+        dash = t("yok", "none")
+        self.dialog(item["name"], "\n".join([
+            item["description"], item["category"], item["package"],
+            t("Kurulu sürüm ", "Installed version ") + (item["installed"] or dash),
+            t("Depodaki sürüm ", "Repository version ") + (item["version"] or dash)]))
+        self.focus_list()
+
+    def confirm(self, *_):
+        item = self.selected()
+        if self.busy or not item:
+            return
+        package, name = item["package"], item["name"]
+        remove = bool(item["installed"])
+        if remove and not item.get("removable", not self.repo.get_active()):
+            return
+        prompt = (t(f"{name} kaldırılsın mı?", f"Remove {name}?") if remove else
+                  t(f"{name} yüklensin mi?", f"Install {name}?"))
+        warning = t("Değişiklik tüm Linux kullanıcılarını etkiler.",
+                    "This change affects all Linux users.")
+        if not remove:
+            warning += t(" Gerekli bağımlılıklar da yüklenir.", " Required dependencies will also be installed.")
+        if Path("/usr/local/bin/am-broker").exists():
+            warning += t(" Windows panelinde onay istenebilir. Ardından Linux’a geçiş kısayolunuzu kullanın.",
+                         " The Windows panel may request approval. Then use your shortcut to return to Linux.")
+        if self.dialog(prompt, package + "\n" + warning, t("_Kaldır", "_Remove") if remove else t("_Yükle", "_Install")):
+            self.run_job(name + t(" için işlem sürüyor…", " operation in progress…"),
+                         transact, package, "remove" if remove else "install")
+
+    def refresh(self, *_):
+        if not self.busy:
+            self.run_job(t("Katalog yenileniyor…", "Refreshing catalog…"), refresh)
+
+    def set_busy(self, active, progress=""):
+        self.busy = active
+        self.search.set_editable(not active)
+        for control in (self.repo, self.sources, self.open_button, self.reload, self.installed, self.category):
+            control.set_sensitive(not active)
+        self.selection_changed()
+        self.search.get_accessible().set_description(progress if active else self.help)
+        if active:
+            self.status.set_text(progress)
+            self.search.grab_focus()
+
+    def run_job(self, progress, operation=None, *args):
+        previous = self.selected()
+        repo = self.repo.get_active()
+        self.query = self.search.get_text().strip() if repo else None
+        self.set_busy(True, progress)
+
+        def worker():
+            note = error = ""
+            rows = None
+            try:
+                if operation:
+                    note = operation(*args)
+            except Exception as exc:
+                error = str(exc) or t("İşlem başarısız.", "Operation failed.")
+            try:
+                rows = (repo_search(self.query) if self.query else []) if repo else catalog()
+            except Exception as exc:
+                error += "\n" + t("Katalog okunamadı. ", "Could not read catalog. ") + str(exc)
+            GLib.idle_add(self.finished, rows, note, error, previous and previous["package"], operation is None)
+
+        Thread(target=worker, daemon=True).start()
+
+    def finished(self, rows, note, error, prefer, initial):
+        if rows is not None:
+            selected = self.category.get_active_text()
+            self.apps = {row["package"]: row for row in rows}
+            self.index = {key: normalize(" ".join(str(v) for v in row.values())) for key, row in self.apps.items()}
+            categories = [t("Tüm kategoriler", "All categories")] + sorted({r["category"] for r in rows})
+            self.category.remove_all()
+            for value in categories:
+                self.category.append_text(value)
+            self.category.set_active(categories.index(selected) if selected in categories else 0)
+        elif self.repo.get_active():
+            self.apps = {}
+            self.query = None
+        self.set_busy(False)
+        if self.repo.get_active():
+            self.search.get_accessible().set_description(t("Paket adı yazıp Enter tuşuna basın.", "Type a package name and press Enter."))
+        self.filter(prefer=prefer)
+        if error or note:
+            self.dialog(t("İşlem sonucu", "Operation result"), "\n".join(filter(None, (note, error))), error=bool(error))
+        if self.pending_file:
+            path, self.pending_file = self.pending_file, None
+            self.inspect(path)
+        elif (not initial or self.query) and len(self.model):
+            self.focus_list()
+        else:
+            self.search.grab_focus()
+        return False
+
+
+if __name__ == "__main__":
+    Store()
+    Gtk.main()

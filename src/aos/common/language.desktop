@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AccessiMind OS Language
+Name[tr]=AccessiMind OS dili
+Comment=Choose the language for the desktop and screen reader
+Comment[tr]=Masaüstü ve ekran okuyucu dilini seç
+Icon=preferences-desktop-locale
+Exec=/usr/bin/accessimind-language
+Categories=Settings;DesktopSettings;
+Terminal=false

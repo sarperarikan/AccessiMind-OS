@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+export DISPLAY=:75 XAUTHORITY="$HOME/.cache/accessimind-os/Xauthority"
+test -f "$XAUTHORITY"
+case "${1-}" in
+  menu) key=Insert+n ;;
+  panels) key=Insert+alt+p ;;
+  frames) key=Insert+alt+f ;;
+  addons) key=Insert+alt+a ;;
+  focus) key=Insert+Tab ;;
+  home) key=Super_L+e ;;
+  terminal) key=ctrl+alt+t ;;
+  screen) key=Insert+alt+shift+d ;;
+  history) key=Insert+h ;;
+  enter) key=Return ;;
+  escape) key=Escape ;;
+  up) key=Up ;;
+  down) key=Down ;;
+  tab) key=Tab ;;
+  applications) key=alt+F1 ;;
+  *) exit 2 ;;
+esac
+exec /usr/bin/xdotool key --clearmodifiers "$key"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetooth settings
+Name[tr]=Bluetooth ayarları
+Icon=bluetooth
+Exec=/usr/lib/accessimind-desktop/accessimind-quick bluetooth
+Terminal=false
+Categories=System;

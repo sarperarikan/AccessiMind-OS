@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=AccessiMind desktop performance
+Name[tr]=AccessiMind masaüstü performansı
+Type=Application
+NoDisplay=true
+OnlyShowIn=MATE;
+Exec=/usr/bin/accessimind-install --tune

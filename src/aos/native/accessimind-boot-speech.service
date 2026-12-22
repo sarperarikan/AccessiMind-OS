@@ -1,0 +1,21 @@
+[Unit]
+Description=AccessiMind OS boot speech
+After=alsa-restore.service alsa-state.service systemd-udev-trigger.service
+Before=display-manager.service lightdm.service
+ConditionKernelCommandLine=!accessimind.speech=0
+
+[Service]
+Type=oneshot
+User=nobody
+SupplementaryGroups=audio
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=9
+TimeoutStopSec=1
+ExecStart=-/usr/lib/accessimind-desktop/boot-speech
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

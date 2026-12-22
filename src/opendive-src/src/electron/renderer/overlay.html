@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <title>Opendive overlay</title>
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <div id="layer" aria-hidden="true"></div>
+    <div id="agentCursor" class="agent-cursor" hidden aria-hidden="true">
+      <svg class="cursor-arrow" viewBox="0 0 32 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M2 2
+             L2 31.5
+             L9.4 24.2
+             L15.3 37.6
+             L20.8 35.2
+             L14.8 22.4
+             L25 22.4
+             Z"
+          fill="#c8ff4d"
+          stroke="#0b0b0b"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M5.4 7.4 L5.4 26"
+          fill="none"
+          stroke="#0b0b0b"
+          stroke-width="1.1"
+          stroke-linecap="round"
+          opacity="0.2"
+        />
+      </svg>
+      <span class="tag">Opendive</span>
+    </div>
+    <div id="pill" class="pill" hidden>
+      <span class="pill-dot" id="pillDot"></span>
+      <span id="pillText">Working...</span>
+    </div>
+    <script src="overlay.js"></script>
+  </body>
+</html>

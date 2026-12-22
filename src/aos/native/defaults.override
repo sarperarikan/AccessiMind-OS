@@ -1,0 +1,19 @@
+[org.mate.interface]
+accessibility=true
+[org.gnome.desktop.interface]
+toolkit-accessibility=true
+[org.gnome.desktop.a11y.applications]
+screen-reader-enabled=true
+[org.mate.Marco.general]
+compositing-manager=false
+[org.mate.Marco.global-keybindings]
+show-desktop='<Mod4>d'
+panel-run-dialog='<Mod4>r'
+run-command-terminal='<Control><Alt>t'
+run-command-10='<Alt><Mod4>o'
+run-command-11='<Mod4>F9'
+[org.mate.Marco.keybinding-commands]
+command-10='accessimind-session --replace'
+command-11='accessimind-install'
+[org.mate.SettingsDaemon.plugins.media-keys]
+home='<Mod4>e'

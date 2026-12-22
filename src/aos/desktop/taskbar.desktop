@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AccessiMind taskbar
+Name[tr]=AccessiMind görev çubuğu
+Exec=/usr/lib/accessimind-desktop/accessimind-taskbar
+TryExec=/usr/lib/accessimind-desktop/accessimind-taskbar
+OnlyShowIn=MATE;
+X-MATE-Autostart-enabled=true
+X-MATE-AutoRestart=true
+NoDisplay=true

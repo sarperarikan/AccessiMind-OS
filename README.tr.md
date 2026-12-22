@@ -1,5 +1,59 @@
+<div align="center">
+<img src="docs/assets/logo.png" width="284" alt="AccessiMind OS">
+
 # AccessiMind OS
 
-[English](README.md)
+**Sesle takip edebileceğiniz, klavyeyle yönetebileceğiniz bir Debian masaüstü.**
 
-Klavye ile yönetilebilen, sesli açılış sunan Debian tabanlı masaüstü. Canlı USB ile veya Windows üzerinde WSL 2 ile çalışır.
+[English](README.md) · Türkçe · [Proje sayfası](https://sarperarikan.github.io/AccessiMind-OS/tr.html) · [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases) · [Sorun bildirin](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
+
+</div>
+
+USB ile canlı masaüstünü deneyin veya Windows içinde çalıştırın. Başlat → Erişilebilirlik menüsünden AccessiMind Okuyucu, fare işaretçisini izleyen büyüteç ve kontrast ayarlarına ulaşabilirsiniz. Türkçe ve İngilizce desteklenir.
+
+[Türkçe açılış anonsunu dinleyin](https://sarperarikan.github.io/AccessiMind-OS/tr.html#listen)
+
+| Sürüm | Gereksinimler |
+| --- | --- |
+| [Windows 1.5](#windows) | Windows 10 derleme 19044 veya üzeri, Intel veya AMD x64, sanallaştırma, WSL 2 ve WSLg. Arşivi açtıktan sonra Linux için en az 22 GiB boş alan ayırın. |
+| [USB 1.4 TTS](#usb) | Intel veya AMD x64, BIOS veya UEFI. Güvenli Önyükleme desteklenmiyor. |
+
+> **[Kaynak kapsamı](https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md)** — Nix bağımlılıklarının tüm kaynakları pakette yoktur. Üçüncü tarafların yeniden dağıtım koşullarının tamamı doğrulanmadı.
+
+<a id="download"></a>
+## İndirme ve doğrulama
+
+Bu bir ön sürümdür. Herkese açık paketlere özel eklentiler, kişisel profiller ve tescilli IBM ses verileri eklenmedi.
+
+[download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) dosyasını yeni bir klasöre indirin. v1.5 sürümü yayımlandığında o klasörde Python 3.9 veya üzeriyle aşağıdaki komutlardan **birini** çalıştırın. Araç numaralı parçaları birleştirir, SHA-256 değerini doğrular ve dosyayı kendiliğinden çalıştırmaz.
+
+| Seçenek | Komut |
+| --- | --- |
+| Windows kurulumu ve gerekli ZIP | `python download.py windows --tr` |
+| Yalnızca taşınabilir ZIP | `python download.py portable --tr` |
+| USB için ISO | `python download.py iso --tr` |
+| Bileşen kaynakları | `python download.py sources --tr` |
+
+**Elle indirme.** [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases) bölümünden istediğiniz dosyanın `.001` ile başlayan tüm parçalarını indirin. 7-Zip Dosya Yöneticisi → Dosya → Dosyaları birleştir seçeneğiyle sırasıyla birleştirin. Sonucun özetini `SHA256SUMS.txt` ile karşılaştırın. Kurulu kullanım için ayrıca Setup EXE dosyasını indirin. Dosya adlarını değiştirmeyin.
+
+## Windows
+
+1. Kurulum için Setup dosyasını birleştirilmiş ZIP’in yanında çalıştırın. Taşınabilir kullanım için ZIP’in tamamını yazılabilir bir yerel klasöre çıkarıp **AccessiMindOS.exe** dosyasını açın.
+2. Önkoşul denetimini izleyin. Windows yönetici izni isteyebilir. Yeniden başlatma gerekirse çalışmalarınızı kaydedin ve ardından paneli tekrar açın.
+3. Dil, klavye, ağ ve erişilebilirlik seçeneklerini belirleyin. WSL diski kaydettikten sonra klasörü taşımayın. Ayarlar uygulamanın yanında saklanır. İki sürüm ayrı diskler kullanır.
+4. **Alt+M** ile panel menüsüne geçin. **Alt+Shift+G** ile klavyeyi Linux’a aktarın, **Windows+Shift+G** ile Windows’a dönün.
+
+## USB
+
+1. USB belleğinizi yedekleyin. Birleştirilmiş ISO’yu disk kalıbı olarak yazın ve bilgisayarınızı USB’den başlatın.
+2. Seslendirilmeyen açılış menüsü 10 saniye sonra Türkçe canlı masaüstünü başlatır. **1** canlı masaüstü, **2** kurulum denetimi, **3** güvenli grafikler ve **4** İngilizce menüdür. Seslendirme Linux ses aygıtı hazır olunca başlar.
+3. **Hemen kullan** düğmesini seçin. **Windows tuşu** Başlat menüsünü, **F6** masaüstü bölümlerini, **Insert+N** okuyucu menüsünü açar. **Windows+F9** kurulum denetimine götürür.
+4. Yeniden başlatmadan önce canlı oturum dosyalarını kalıcı bir konuma kaydedin. Kurulumdan önce mevcut sistemleri yedekleyin. Korumak istediğiniz diski silmeyin. Fiziksel kurulum tüm donanımlarda doğrulanmadı.
+
+![Türkçe canlı masaüstü ve kurulum denetimi](docs/assets/desktop-tr.jpg)
+
+## Kaynaklar ve geri bildirim
+
+[Bileşenlerin lisans ve kaynak bilgilerini](notices/README.md) ve [proje kodunu](src/) inceleyebilirsiniz. Debian, MATE, Linda ve diğer projelerden yararlanan bağımsız bir çalışmadır. Bileşenlerin adları ve lisansları kendi sahiplerine aittir.
+
+[Sorun bildirirken](https://github.com/sarperarikan/AccessiMind-OS/issues/new) sürüm, dil, adımlar, beklenen seslendirme ve sonucu yazın. Kişisel bilgileri kaldırın. [Projeyi destekleyin](https://buymeacoffee.com/sarperarikd?new=1).

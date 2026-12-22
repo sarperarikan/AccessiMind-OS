@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Hardware and drivers
+Name[tr]=Donanım ve sürücüler
+Comment=Check PCI drivers, audio and firmware
+Comment[tr]=PCI sürücülerini, ses çıkışını ve donanım yazılımını denetle
+Exec=accessimind-hardware
+Icon=computer
+Terminal=false
+Categories=System;Settings;

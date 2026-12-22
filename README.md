@@ -1,5 +1,59 @@
+<div align="center">
+<img src="docs/assets/logo.png" width="284" alt="AccessiMind OS">
+
 # AccessiMind OS
 
-[Türkçe](README.tr.md)
+**A Debian desktop you can navigate by ear and keyboard.**
 
-A Debian desktop with keyboard navigation, spoken startup and a choice of live USB or Windows with WSL 2.
+English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.github.io/AccessiMind-OS/) · [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases) · [Report an issue](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
+
+</div>
+
+Try the live desktop from USB or open it inside Windows. AccessiMind Reader, a pointer-following magnifier and contrast controls are available from Start → Accessibility. English and Turkish are supported.
+
+[Listen to the English startup announcement](https://sarperarikan.github.io/AccessiMind-OS/#listen)
+
+| Edition | What you need |
+| --- | --- |
+| [Windows 1.5](#windows) | Windows 10 build 19044 or later, Intel or AMD x64, virtualization, WSL 2 and WSLg. Reserve at least 22 GiB for Linux after extraction. |
+| [USB 1.4 TTS](#usb) | Intel or AMD x64, BIOS or UEFI. Secure Boot is not supported. |
+
+> **[Source coverage](https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md)** — This preview does not include all Nix dependency sources. Third-party redistribution conditions have not all been verified.
+
+<a id="download"></a>
+## Download and verify
+
+This is a public preview. The public builds exclude private add-ons, personal profiles and proprietary IBM speech data.
+
+Download [download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) to a new folder. When the v1.5 release is available, run **one** command there with Python 3.9 or later. The helper streams the numbered parts into one file, verifies SHA-256 and does not launch the result.
+
+| Choose | Command |
+| --- | --- |
+| Windows installer and its ZIP | `python download.py windows` |
+| Portable ZIP only | `python download.py portable` |
+| Bootable image | `python download.py iso` |
+| Component sources | `python download.py sources` |
+
+**Manual alternative.** Get every numbered part of your chosen file from [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases), starting with `.001`. Join them in order using 7-Zip File Manager → File → Combine files. Compare the finished file with `SHA256SUMS.txt`. For installed mode, also download the Setup EXE. Keep the original filenames.
+
+## Windows
+
+1. To install, keep Setup beside the assembled ZIP and run Setup. For portable use, extract the ZIP fully into a writable local folder and run **AccessiMindOS.exe**.
+2. Follow the prerequisite check. Windows may request administrator approval. If asked to restart, save your work and reopen the panel afterwards.
+3. Choose the language, keyboard, network and accessibility options. Keep the folder in place after WSL registers the disk. Settings are saved beside the app. Each edition uses its own disk.
+4. Use **Alt+M** to focus the panel menu. Use **Alt+Shift+G** to send keys to Linux and **Windows+Shift+G** to return to Windows.
+
+## USB
+
+1. Back up the USB drive. Write the assembled ISO as a disk image. Boot from the drive.
+2. The boot menu is silent and defaults to Turkish after ten seconds. **Press 4 for English**, then **1** for the live desktop, **2** for installation checks or **3** for safe graphics. Speech starts after Linux initializes audio.
+3. Select **Use now**. Try **Super** for Start, **F6** for desktop areas and **Insert+N** for the reader. **Super+F9** opens installation checks.
+4. Save live-session files externally before restarting. Back up existing systems before installing. Do not erase a disk you want to keep. Physical installation has not been verified on all hardware.
+
+![English live desktop and accessibility controls](docs/assets/desktop-en.jpg)
+
+## Sources and feedback
+
+See [component notices and sources](notices/README.md) and [project code](src/). This is an independent project based on Debian, MATE, Linda and other upstream projects. Their names and licenses remain with the respective owners.
+
+[Report an issue](https://github.com/sarperarikan/AccessiMind-OS/issues/new) with your edition, language, steps, expected speech and actual result. Remove personal information first. [Support the project](https://buymeacoffee.com/sarperarikd?new=1).

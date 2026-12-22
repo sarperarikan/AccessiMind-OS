@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+"""Open a fixed settings page without a model, clipboard or shell command."""
+from pathlib import Path
+import sys, os
+from shelltray import request, launch
+from gi.repository import Gtk
+page=sys.argv[1] if len(sys.argv)==2 else ""
+commands={"wifi":"nm-connection-editor","bluetooth":"blueman-manager","sound":"mate-volume-control"}
+if page not in commands: sys.exit(2)
+try:
+    sock=Path.home()/".cache/accessimind-os/hardware.sock"
+    if sock.is_socket():
+        request(sock,page)
+    else:
+        launch(commands[page])
+except OSError:
+    message="Ayarlar açılamadı." if os.environ.get("LANG","").startswith("tr") else "Could not open settings."
+    dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text=message)
+    dialog.run()
+    dialog.destroy()
+    sys.exit(1)

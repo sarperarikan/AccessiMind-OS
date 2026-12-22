@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Magnifier
+Name[tr]=Büyüteç
+Exec=/usr/bin/accessimind-magnifier
+Icon=zoom-in
+Terminal=false
+Categories=Utility;Accessibility;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenDive
+Comment=Control the Linux desktop with voice or text
+Comment[tr]=Linux masaüstünü sesle veya yazıyla denetleyin
+Exec=/usr/bin/accessimind-opendive
+Icon=/opt/accessimind-opendive/resources/icon.png
+Terminal=false
+Categories=X-AccessiMind-AI;
