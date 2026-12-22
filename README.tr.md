@@ -25,7 +25,7 @@ USB ile canlı masaüstünü deneyin veya Windows içinde çalıştırın. Başl
 
 Bu bir ön sürümdür. Herkese açık paketlere özel eklentiler, kişisel profiller ve tescilli IBM ses verileri eklenmedi.
 
-[download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) dosyasını yeni bir klasöre indirin. v1.5 sürümü yayımlandığında o klasörde Python 3.9 veya üzeriyle aşağıdaki komutlardan **birini** çalıştırın. Araç numaralı parçaları birleştirir, SHA-256 değerini doğrular ve dosyayı kendiliğinden çalıştırmaz.
+[download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) dosyasını yeni bir klasöre indirin. v1.5 için aynı klasörde Python 3.9 veya üzeriyle aşağıdaki komutlardan **birini** çalıştırın. Araç numaralı parçaları birleştirir, SHA-256 değerini doğrular ve dosyayı kendiliğinden çalıştırmaz.
 
 | Seçenek | Komut |
 | --- | --- |

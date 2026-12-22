@@ -25,7 +25,7 @@ Try the live desktop from USB or open it inside Windows. AccessiMind Reader, a p
 
 This is a public preview. The public builds exclude private add-ons, personal profiles and proprietary IBM speech data.
 
-Download [download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) to a new folder. When the v1.5 release is available, run **one** command there with Python 3.9 or later. The helper streams the numbered parts into one file, verifies SHA-256 and does not launch the result.
+Download [download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) to a new folder. For v1.5, run **one** command there with Python 3.9 or later. The helper streams the numbered parts into one file, verifies SHA-256 and does not launch the result.
 
 | Choose | Command |
 | --- | --- |
