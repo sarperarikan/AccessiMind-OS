@@ -83,6 +83,7 @@ internal static class PanelLanguage {
         {"Metin Windows panosuna alındı.", "Text sent to Windows clipboard."},
         {"Pano boş.", "Clipboard empty."},
         {"Projeyi destekleyin", "Support the project"},
+        {"Güncellemeleri denetle", "Check for updates"},
         {"Kurulum ve kullanım", "Setup and usage"},
         {"İşlemin bitmesini bekleyin.", "Please wait until the operation finishes."},
         {"AccessiMind başlatılıyor. Donanım taranıyor.", "AccessiMind is starting. Checking hardware."},

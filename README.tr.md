@@ -5,7 +5,7 @@
 
 **Sesle takip edebileceğiniz, klavyeyle yönetebileceğiniz bir Debian masaüstü.**
 
-[English](README.md) · Türkçe · [Proje sayfası](https://sarperarikan.github.io/AccessiMind-OS/tr.html) · [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases) · [Sorun bildirin](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
+[English](README.md) · Türkçe · [Proje sayfası](https://sarperarikan.github.io/AccessiMind-OS/tr.html) · [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5) · [Sorun bildirin](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
 
 </div>
 
@@ -19,6 +19,20 @@ USB ile canlı masaüstünü deneyin veya Windows içinde çalıştırın. Başl
 | [USB 1.4 TTS](#usb) | Intel veya AMD x64, BIOS veya UEFI. Güvenli Önyükleme desteklenmiyor. |
 
 > **[Kaynak kapsamı](https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md)** — Nix bağımlılıklarının tüm kaynakları pakette yoktur. Üçüncü tarafların yeniden dağıtım koşullarının tamamı doğrulanmadı.
+
+## NVDA’dan Linux masaüstüne
+
+AccessiMind Okuyucu, NV Access ve katkıda bulunanların geliştirdiği NVDA ekran okuyucusunun Linux portu [Linda](https://github.com/getlinda/linda) üzerine kuruldu. AccessiMind bu temele Türkçe arayüz metinleri, panel ve çerçeve komutları ekliyor. Konuşma için eSpeak NG kullanılıyor. Bağımsız uyarlama, NV Access tarafından onaylanmış bir ürün değildir. Her Windows eklentisinin çalışacağı garanti edilmez. [Okuyucunun kaynak geçmişi](notices/reader/PROVENANCE.txt)
+
+Fare kullanmadan bir görev deneyin. F6 ile bildirim alanına, sağ okla Wi-Fi ayarlarına geçin. Windows tuşuyla Başlat’ı açıp Erişilebilirlik seçeneklerini keşfedin. LibreOffice ile belge yazabilir, mağazada yazılım arayabilir veya OpenDive içinde bir yapay zekâ sağlayıcısı seçebilirsiniz.
+
+[44 saniyelik masaüstü kaydını dinleyin ve tuşları takip edin](https://sarperarikan.github.io/AccessiMind-OS/tr.html#tours)
+
+## Windows paneli için otomatik güncelleme
+
+1.5 kullanıyorsanız paneli kapatın. Sürümünüze uygun yamayı AccessiMindOS.exe ile aynı klasöre kaydedip bir kez çalıştırın. AccessiMindOS.exe dosyasını yeniden açın. [Yamayı indir](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.1)
+
+1.5.1 ile panel her açılışta GitHub’ı denetler, uyumlu yeni yamanın imzasını doğrular ve kapandığında yamayı uygular. Elle denetlemek için Alt+M → Yardım → Güncellemeleri denetle yolunu kullanın. Ön sürümler dahildir. Linux diski, ayarlar ve USB kalıbı değişmez.
 
 <a id="download"></a>
 ## İndirme ve doğrulama
@@ -34,7 +48,7 @@ Bu bir ön sürümdür. Herkese açık paketlere özel eklentiler, kişisel prof
 | USB için ISO | `python download.py iso --tr` |
 | Bileşen kaynakları | `python download.py sources --tr` |
 
-**Elle indirme.** [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases) bölümünden istediğiniz dosyanın `.001` ile başlayan tüm parçalarını indirin. 7-Zip Dosya Yöneticisi → Dosya → Dosyaları birleştir seçeneğiyle sırasıyla birleştirin. Sonucun özetini `SHA256SUMS.txt` ile karşılaştırın. Kurulu kullanım için ayrıca Setup EXE dosyasını indirin. Dosya adlarını değiştirmeyin.
+**Elle indirme.** [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5) bölümünden istediğiniz dosyanın `.001` ile başlayan tüm parçalarını indirin. 7-Zip Dosya Yöneticisi → Dosya → Dosyaları birleştir seçeneğiyle sırasıyla birleştirin. Sonucun özetini `SHA256SUMS.txt` ile karşılaştırın. Kurulu kullanım için ayrıca Setup EXE dosyasını indirin. Dosya adlarını değiştirmeyin.
 
 ## Windows
 

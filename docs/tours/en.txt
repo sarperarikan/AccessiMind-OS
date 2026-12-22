@@ -1,0 +1,15 @@
+Navigating the desktop with AccessiMind Reader
+
+Recorded in an isolated AccessiMind OS test session. Each line gives the key pressed and the text sent to speech by the reader. Times are approximate.
+
+00:01  Insert + Tab — Desktop desktop pane
+00:05  F6 — Taskbar. Start button
+00:09  F6 — Taskbar panel. Taskbar · Show desktop button
+00:13  F6 — Notification area panel. Sound 100% button
+00:17  Right Arrow — Wi-Fi settings button
+00:21  Right Arrow — Bluetooth settings button
+00:24  F6 — Desktop. Icon View list
+00:28  Super (Windows key) — menu
+00:32  Down Arrow — Accessibility subMenu A 1 of 11
+00:36  Down Arrow — Accessories subMenu A 2 of 11
+00:40  Escape — Desktop. Icon View list

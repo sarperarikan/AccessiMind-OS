@@ -5,17 +5,48 @@
 <link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main"><a class="brand" href="index.html"><img src="assets/logo.png" alt="">AccessiMind OS</a>
-<div class="row"><a href="#download">Download</a><a href="#keys">Shortcuts</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="tr" href="tr.html">Türkçe</a></div></nav></header>
-<main id="main"><div class="hero"><div class="wrap split">
+<div class="row"><a href="#reader">Reader</a><a href="#tours">Audio tours</a><a href="#apps">Apps</a><a href="#download">Download</a><a href="#updates">Updates</a><a href="#keys">Shortcuts</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="tr" href="tr.html">Türkçe</a></div></nav></header>
+<main id="main" tabindex="-1"><div class="hero"><div class="wrap split">
 <div><div class="eyebrow">Debian 13 · MATE · x86-64</div>
 <h1>A desktop you<br><span>can hear.</span></h1>
 <p>Start a Debian desktop from USB or open it inside Windows. AccessiMind Reader speaks in English and Turkish, with keyboard access to the apps and settings you use every day.</p>
-<div class="row actions"><a class="btn" href="#download">Choose your edition</a><a href="#listen">Listen to startup</a></div></div>
+<div class="row actions"><a class="btn" href="#download">Choose your edition</a><a href="#tours">Hear a desktop tour</a></div></div>
 <div class="art"><img src="assets/logo.png" alt="A globe with the accessibility symbol between two speakers"></div>
 </div></div>
 <div class="wrap">
 <section class="player" id="listen"><div><h2>Hear the first announcement</h2><p>English installation preview · “Preparing Access Mind installation checks.”</p></div>
 <audio controls preload="metadata" aria-label="English startup announcement" src="assets/start-en.wav"><a href="assets/start-en.wav">WAV</a></audio></section>
+
+<section id="tours" aria-labelledby="tour-title">
+<small>Audio guide</small>
+<h2 id="tour-title">Explore the desktop by ear</h2>
+<p>In 44 seconds, hear how the reader names the focused control. Follow F6 from Start to the sound button, then use Right Arrow for Wi-Fi and Bluetooth. The recording ends with the Start menu. Captured in an isolated AccessiMind OS session on WSL.</p>
+<audio controls preload="none" aria-label="Navigating the desktop with AccessiMind Reader" src="tours/en.mp3"></audio>
+<div class="row"><a download href="tours/en.mp3">Save audio (MP3)</a><a href="tours/en.txt">Timed transcript (TXT)</a>
+<a lang="tr" href="tr.html#tours">Türkçe tur</a></div>
+<details><summary>Follow all 11 keystrokes</summary><p>Recorded in an isolated AccessiMind OS test session. Each line gives the key pressed and the text sent to speech by the reader. Times are approximate.</p><ol><li>00:01  Insert + Tab — Desktop desktop pane</li><li>00:05  F6 — Taskbar. Start button</li><li>00:09  F6 — Taskbar panel. Taskbar · Show desktop button</li><li>00:13  F6 — Notification area panel. Sound 100% button</li><li>00:17  Right Arrow — Wi-Fi settings button</li><li>00:21  Right Arrow — Bluetooth settings button</li><li>00:24  F6 — Desktop. Icon View list</li><li>00:28  Super (Windows key) — menu</li><li>00:32  Down Arrow — Accessibility subMenu A 1 of 11</li><li>00:36  Down Arrow — Accessories subMenu A 2 of 11</li><li>00:40  Escape — Desktop. Icon View list</li></ol></details>
+</section>
+<section id="reader" class="origin">
+<small>AccessiMind Reader</small>
+<h2>From NVDA to a Linux desktop</h2>
+<p>If you use NVDA on Windows, start with a familiar shortcut. Press <kbd>Insert + N</kbd> to open the reader menu in Linux. AccessiMind Reader uses eSpeak NG for speech and reads the controls that applications expose through AT-SPI, the Linux accessibility interface.</p>
+<ol class="path">
+<li><h3>NVDA</h3><p>NV Access and contributors develop the Windows screen reader that provides the original code and command model.</p></li>
+<li><h3>Linda</h3><p>The Linda project ports NVDA to Linux, connecting the reader to Linux applications and audio.</p></li>
+<li><h3>AccessiMind Reader</h3><p>Our adaptation of Linda adds Turkish interface text and shortcuts to find panels, menus and window frames on the MATE desktop.</p></li>
+</ol>
+<p>AccessiMind OS is an independent project. NV Access does not endorse this build. Some Windows commands and add-ons may not work on Linux.</p>
+<a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/reader/PROVENANCE.txt">Read the source history and changes</a>
+</section>
+<section id="apps"><small>Daily tasks</small>
+<h2>What would you like to do first?</h2>
+<div class="tasks"><details><summary>Switch windows without hunting for them</summary><p>Press <kbd>Insert + Alt + F</kbd> to list window frames. Use the arrow keys to pick a window and press Enter. For panels and menus, try <kbd>Insert + Alt + P</kbd>.</p></details>
+<details><summary>Make text easier to follow</summary><p>Open Start → Accessibility. Choose a contrast theme or follow the pointer with the magnifier. Start at 2× and increase magnification up to 12×.</p></details>
+<details><summary>Write a document in LibreOffice</summary><p>Open Writer, type a sentence and explore the menus with the keyboard. The Office integration helps the reader find the focused control again after you close a submenu.</p></details>
+<details><summary>Find a Debian package</summary><p>Use the app store to browse repository software or select a local .deb package. Check the source and package details before installing.</p></details>
+<details><summary>Explore AI tools</summary><p>The AI menu offers shortcuts to ChatGPT and Gemini. In OpenDive, choose a provider before entering a task. Online services may require an account or an API key. Keep private information out of prompts.</p></details>
+<details><summary>Move between Windows and Linux</summary><p>In the Windows edition, press <kbd>Alt + Shift + G</kbd> to pass the keyboard to Linux. To return, hold the Windows key and Shift, then press G. The setup wizard lets you change both shortcuts.</p></details>
+</div></section>
 <section id="download"><small>Public preview</small>
 <h2>Two ways to get started</h2>
 <div class="cards">
@@ -29,12 +60,16 @@
 <a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/README.md#usb">USB instructions →</a></article>
 </div>
 <p>The images are split into numbered parts. Download and join all parts for your edition before opening the ZIP or writing the ISO. The Windows installer needs the joined ZIP beside it.</p>
-<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases">View downloads on GitHub</a><a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/README.md#download">Download and verify</a></div></section>
+<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5">View downloads on GitHub</a><a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/README.md#download">Download and verify</a></div></section>
+<section id="updates"><small>Windows · x64</small><h2>Automatic Windows panel updates</h2><p>Already using 1.5? Close the panel. Save the matching patch inside the folder containing AccessiMindOS.exe and run the patch once. Reopen AccessiMindOS.exe.</p>
+<div class="row actions"><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.5.1/Panel-Installed.exe">Installed patch 1.5.1 (EXE)</a><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.5.1/Panel-Portable.exe">Portable patch 1.5.1 (EXE)</a></div>
+<p>Starting with 1.5.1, the panel checks GitHub on launch, verifies the release signature and applies newer compatible patches when you close it. Check manually with Alt+M → Help → Check for updates. Preview updates are included. Your Linux disk, settings and USB image stay unchanged.</p><a id="recent" href="https://github.com/sarperarikan/AccessiMind-OS/releases">All releases</a></section>
+<script src="releases.js" defer></script>
 <section id="keys" class="split"><div><small>Keyboard guide</small><h2>Find your way by touch</h2>
-<dl><div><dt><kbd>Super</kbd></dt><dd>Open the Start menu</dd></div><div><dt><kbd>F6</kbd></dt><dd>Cycle through the desktop, Start, apps and notifications</dd></div><div><dt><kbd>Insert + N</kbd></dt><dd>Open the reader menu</dd></div><div><dt><kbd>Alt + M</kbd></dt><dd>Focus the Windows control menu</dd></div><div><dt><kbd>Alt + Shift + G</kbd></dt><dd>Send keyboard input to Linux</dd></div><div><dt><kbd>Win + Shift + G</kbd></dt><dd>Return keyboard control to Windows</dd></div></dl></div>
+<dl><div><dt><kbd>Super</kbd></dt><dd>Open the Start menu</dd></div><div><dt><kbd>F6</kbd></dt><dd>Cycle through the desktop, Start, apps and notifications</dd></div><div><dt><kbd>Insert + N</kbd></dt><dd>Open the reader menu</dd></div><div><dt><kbd>Alt + M</kbd></dt><dd>Focus the Windows control menu</dd></div><div><dt><kbd>Alt + Shift + G</kbd></dt><dd>Send keyboard input to Linux</dd></div><div><dt><kbd>Win + Shift + G</kbd></dt><dd>Return keyboard control to Windows</dd></div><div><dt><kbd>Insert + Alt + A</kbd></dt><dd>Manage reader add-ons</dd></div></dl></div>
 <div><img class="shot" src="assets/desktop-en.jpg" alt="Live desktop with the welcome window, Use now, Start installation and accessibility controls.">
 <p>Open Start → Accessibility for 2× to 12× magnification, contrast themes and reader settings.</p></div></section>
 <p>This preview does not include all Nix dependency sources. Third-party redistribution conditions have not all been verified. <a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md">Source coverage</a></p><section class="support"><h2>Help improve the next version</h2>
 <p>Tell us which step, key and spoken feedback you expected. Keep personal data out of public reports.</p>
 <div class="row"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/issues/new">Report an issue</a><a href="https://buymeacoffee.com/sarperarikd?new=1">Support the project</a></div></section>
-</div></main><footer><div class="wrap"><p>AccessiMind OS · Sarper Arıkan</p><a href="https://github.com/sarperarikan/AccessiMind-OS/tree/main/notices">Credits and licenses</a></div></footer></body></html>
+</div></main><footer><div class="wrap"><a href="#main">Back to top</a><p>AccessiMind OS · Sarper Arıkan</p><a href="https://github.com/sarperarikan/AccessiMind-OS/tree/main/notices">Credits and licenses</a></div></footer></body></html>

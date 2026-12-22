@@ -5,17 +5,48 @@
 <link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css"></head>
 <body><a class="skip" href="#main">İçeriğe geç</a>
 <header><nav class="wrap" aria-label="Ana menü"><a class="brand" href="tr.html"><img src="assets/logo.png" alt="">AccessiMind OS</a>
-<div class="row"><a href="#download">İndir</a><a href="#keys">Kısayollar</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="en" href="index.html">English</a></div></nav></header>
-<main id="main"><div class="hero"><div class="wrap split">
+<div class="row"><a href="#reader">Okuyucu</a><a href="#tours">Sesli turlar</a><a href="#apps">Uygulamalar</a><a href="#download">İndir</a><a href="#updates">Güncellemeler</a><a href="#keys">Kısayollar</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="en" href="index.html">English</a></div></nav></header>
+<main id="main" tabindex="-1"><div class="hero"><div class="wrap split">
 <div><div class="eyebrow">Debian 13 · MATE · x86-64</div>
 <h1><span>Sesli</span><br>masaüstünüz.</h1>
 <p>Debian masaüstünü USB’den başlatın veya Windows içinde açın. AccessiMind Okuyucu ile günlük uygulamalarınıza ve ayarlarınıza Türkçe ve İngilizce seslendirme ve klavye desteğiyle ulaşın.</p>
-<div class="row actions"><a class="btn" href="#download">Sürümünüzü seçin</a><a href="#listen">Açılışı dinleyin</a></div></div>
+<div class="row actions"><a class="btn" href="#download">Sürümünüzü seçin</a><a href="#tours">Masaüstü turunu dinleyin</a></div></div>
 <div class="art"><img src="assets/logo.png" alt="İki hoparlör arasında dünya ve erişilebilirlik simgesi"></div>
 </div></div>
 <div class="wrap">
 <section class="player" id="listen"><div><h2>İlk anonsu dinleyin</h2><p>Türkçe canlı oturum · “AccessiMind başlatılıyor. Masaüstü hazırlanıyor.”</p></div>
 <audio controls preload="metadata" aria-label="Türkçe başlangıç anonsu" src="assets/start-tr.wav"><a href="assets/start-tr.wav">WAV</a></audio></section>
+
+<section id="tours" aria-labelledby="tour-title">
+<small>Sesli rehber</small>
+<h2 id="tour-title">Masaüstünü dinleyerek keşfedin</h2>
+<p>44 saniyelik bu kayıtta okuyucunun odaktaki öğeyi nasıl duyurduğunu dinleyin. F6 ile Başlat’tan ses düğmesine, sağ okla Wi-Fi ve Bluetooth’a geçin. Tur, Başlat menüsüyle tamamlanıyor. Kayıt WSL üzerinde ayrı bir AccessiMind OS oturumunda alındı.</p>
+<audio controls preload="none" aria-label="AccessiMind Okuyucu ile masaüstünde gezinme" src="tours/tr.mp3"></audio>
+<div class="row"><a download href="tours/tr.mp3">Sesi indir (MP3)</a><a href="tours/tr.txt">Zaman damgalı metin (TXT)</a>
+<a lang="en" href="index.html#tours">English tour</a></div>
+<details><summary>11 adımı tuşlarıyla takip edin</summary><p>Bu kayıt, AccessiMind OS üzerinde ayrı bir deneme oturumunda alındı. Satırlarda tuş ve ardından okuyucunun konuşmaya gönderdiği metin yer alıyor. Zamanlar yaklaşık değerlerdir.</p><ol><li>00:01  Insert + Tab — Masaüstü masaüstü bölmesi</li><li>00:05  F6 — Görev çubuğu. Başlat düğmesi</li><li>00:09  F6 — Görev çubuğu panel. Görev çubuğu · Masaüstünü göster düğmesi</li><li>00:13  F6 — Bildirim alanı panel. Ses 100% düğmesi</li><li>00:17  Sağ ok — Wi-Fi ayarları düğmesi</li><li>00:20  Sağ ok — Bluetooth ayarları düğmesi</li><li>00:24  F6 — Masaüstü. Simge Görünümü liste</li><li>00:28  Süper (Windows tuşu) — menü</li><li>00:32  Aşağı ok — Donatılar alt menü D 1 bölü 11</li><li>00:36  Aşağı ok — Erişilebilirlik alt menü E 2 bölü 11</li><li>00:40  Esc — Masaüstü. Simge Görünümü liste</li></ol></details>
+</section>
+<section id="reader" class="origin">
+<small>AccessiMind Okuyucu</small>
+<h2>NVDA’dan Linux masaüstüne</h2>
+<p>Windows’ta NVDA kullanıyorsanız tanıdık bir kısayolla başlayın. Linux’ta okuyucu menüsünü <kbd>Insert + N</kbd> ile açın. AccessiMind Okuyucu, uygulamaların Linux erişilebilirlik arayüzü AT-SPI üzerinden sunduğu denetimleri eSpeak NG ile seslendirir.</p>
+<ol class="path">
+<li><h3>NVDA</h3><p>NV Access ve katkıda bulunanların Windows için geliştirdiği ekran okuyucu, özgün kodun ve komut düzeninin kaynağıdır.</p></li>
+<li><h3>Linda</h3><p>Linda projesi, NVDA’yı Linux’a taşıyarak okuyucunun Linux uygulamaları ve ses sistemiyle çalışmasını sağlar.</p></li>
+<li><h3>AccessiMind Okuyucu</h3><p>Linda temelindeki uyarlamamız Türkçe arayüz metinleri ve MATE masaüstünde panelleri, menüleri ve pencere çerçevelerini bulma kısayolları ekler.</p></li>
+</ol>
+<p>AccessiMind OS bağımsız bir projedir. Bu sürümün NV Access tarafından resmî onayı yoktur. Bazı Windows komutları ve eklentileri Linux’ta çalışmayabilir.</p>
+<a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/reader/PROVENANCE.txt">Okuyucu kaynak geçmişini ve değişiklikleri inceleyin (İngilizce)</a>
+</section>
+<section id="apps"><small>Günlük işler</small>
+<h2>Önce ne yapmak istersiniz?</h2>
+<div class="tasks"><details><summary>Açık pencereler arasında geçiş yapın</summary><p>Pencere çerçevelerini listelemek için <kbd>Insert + Alt + F</kbd> tuşlarına basın. Ok tuşlarıyla bir pencere seçip Enter’a basın. Paneller ve menüler için <kbd>Insert + Alt + P</kbd> kısayolunu deneyin.</p></details>
+<details><summary>Yazıları daha rahat takip edin</summary><p>Başlat → Erişilebilirlik yolunu izleyin. Kontrast teması seçin veya imleci büyüteçle takip edin. 2 kat büyütmeyle başlayıp 12 kata kadar çıkabilirsiniz.</p></details>
+<details><summary>LibreOffice ile belge yazın</summary><p>Writer’ı açıp bir cümle yazın ve klavyeyle menüleri gezin. Office bütünleştirmesi, bir alt menüyü kapattığınızda okuyucunun odaktaki denetimi yeniden bulmasına yardımcı olur.</p></details>
+<details><summary>Debian paketi bulun</summary><p>Uygulama mağazasında depolardaki yazılımları inceleyin veya yerel bir .deb paketi seçin. Kurulumdan önce paketin kaynağını ve ayrıntılarını kontrol edin.</p></details>
+<details><summary>Yapay zekâ araçlarını keşfedin</summary><p>Yapay zekâ menüsünden ChatGPT ve Gemini kısayollarına ulaşın. OpenDive’da görev girmeden önce bir sağlayıcı seçin. Çevrimiçi hizmetler hesap veya API anahtarı gerektirebilir. İstemlere özel bilgilerinizi yazmayın.</p></details>
+<details><summary>Windows ile Linux arasında geçiş yapın</summary><p>Windows sürümünde <kbd>Alt + Shift + G</kbd> ile klavyeyi Linux’a aktarın. Geri dönmek için Windows tuşuyla Shift’i basılı tutup G’ye basın. İki kısayolu da kurulum sihirbazında değiştirebilirsiniz.</p></details>
+</div></section>
 <section id="download"><small>Herkese açık ön sürüm</small>
 <h2>Başlamak için iki seçenek</h2>
 <div class="cards">
@@ -29,12 +60,16 @@
 <a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/README.tr.md#usb">USB yönergeleri →</a></article>
 </div>
 <p>Kalıplar numaralı parçalara ayrılmıştır. ZIP’i açmadan veya ISO’yu yazmadan önce seçtiğiniz sürümün tüm parçalarını indirin ve birleştirin. Windows kurulum programının yanında birleştirilmiş ZIP bulunmalıdır.</p>
-<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases">GitHub indirmelerine git</a><a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/README.tr.md#download">İndirme ve doğrulama</a></div></section>
+<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5">GitHub indirmelerine git</a><a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/README.tr.md#download">İndirme ve doğrulama</a></div></section>
+<section id="updates"><small>Windows · x64</small><h2>Windows paneli için otomatik güncelleme</h2><p>1.5 kullanıyorsanız paneli kapatın. Sürümünüze uygun yamayı AccessiMindOS.exe ile aynı klasöre kaydedip bir kez çalıştırın. AccessiMindOS.exe dosyasını yeniden açın.</p>
+<div class="row actions"><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.5.1/Panel-Installed.exe">Kurulu sürüm yaması 1.5.1 (EXE)</a><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.5.1/Panel-Portable.exe">Taşınabilir sürüm yaması 1.5.1 (EXE)</a></div>
+<p>1.5.1 ile panel her açılışta GitHub’ı denetler, uyumlu yeni yamanın imzasını doğrular ve kapandığında yamayı uygular. Elle denetlemek için Alt+M → Yardım → Güncellemeleri denetle yolunu kullanın. Ön sürümler dahildir. Linux diski, ayarlar ve USB kalıbı değişmez.</p><a id="recent" href="https://github.com/sarperarikan/AccessiMind-OS/releases">Tüm sürümler</a></section>
+<script src="releases.js" defer></script>
 <section id="keys" class="split"><div><small>Klavye rehberi</small><h2>Klavyeyle gezinin</h2>
-<dl><div><dt><kbd>Super</kbd></dt><dd>Başlat menüsünü açın</dd></div><div><dt><kbd>F6</kbd></dt><dd>Masaüstü, Başlat, uygulamalar ve bildirim alanı arasında geçiş yapın</dd></div><div><dt><kbd>Insert + N</kbd></dt><dd>Okuyucu menüsünü açın</dd></div><div><dt><kbd>Alt + M</kbd></dt><dd>Windows denetim menüsüne geçin</dd></div><div><dt><kbd>Alt + Shift + G</kbd></dt><dd>Klavye denetimini Linux’a verin</dd></div><div><dt><kbd>Win + Shift + G</kbd></dt><dd>Klavye denetimini Windows’a geri alın</dd></div></dl></div>
+<dl><div><dt><kbd>Super</kbd></dt><dd>Başlat menüsünü açın</dd></div><div><dt><kbd>F6</kbd></dt><dd>Masaüstü, Başlat, uygulamalar ve bildirim alanı arasında geçiş yapın</dd></div><div><dt><kbd>Insert + N</kbd></dt><dd>Okuyucu menüsünü açın</dd></div><div><dt><kbd>Alt + M</kbd></dt><dd>Windows denetim menüsüne geçin</dd></div><div><dt><kbd>Alt + Shift + G</kbd></dt><dd>Klavye denetimini Linux’a verin</dd></div><div><dt><kbd>Win + Shift + G</kbd></dt><dd>Klavye denetimini Windows’a geri alın</dd></div><div><dt><kbd>Insert + Alt + A</kbd></dt><dd>Okuyucu eklentilerini yönetin</dd></div></dl></div>
 <div><img class="shot" src="assets/desktop-tr.jpg" alt="Türkçe kurulum öncesi denetim penceresinde sistem bilgileri ve disk uyarıları.">
 <p>2–12 kat büyütme, kontrast temaları ve okuyucu ayarları için Başlat → Erişilebilirlik yolunu izleyin.</p></div></section>
 <p>Nix bağımlılıklarının tüm kaynakları pakette yoktur. Üçüncü tarafların yeniden dağıtım koşullarının tamamı doğrulanmadı. <a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md">Kaynak kapsamı</a></p><section class="support"><h2>Sonraki sürüme katkıda bulunun</h2>
 <p>Hangi adımda hangi tuşa bastığınızı ve hangi sesli bildirimi beklediğinizi anlatın. Herkese açık bildirimlerde kişisel bilgilerinizi paylaşmayın.</p>
 <div class="row"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/issues/new">Sorun bildirin</a><a href="https://buymeacoffee.com/sarperarikd?new=1">Projeyi destekleyin</a></div></section>
-</div></main><footer><div class="wrap"><p>AccessiMind OS · Sarper Arıkan</p><a href="https://github.com/sarperarikan/AccessiMind-OS/tree/main/notices">Katkılar ve lisanslar</a></div></footer></body></html>
+</div></main><footer><div class="wrap"><a href="#main">Başa dön</a><p>AccessiMind OS · Sarper Arıkan</p><a href="https://github.com/sarperarikan/AccessiMind-OS/tree/main/notices">Katkılar ve lisanslar</a></div></footer></body></html>

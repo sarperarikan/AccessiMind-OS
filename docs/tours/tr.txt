@@ -1,0 +1,15 @@
+AccessiMind Okuyucu ile masaüstünde gezinme
+
+Bu kayıt, AccessiMind OS üzerinde ayrı bir deneme oturumunda alındı. Satırlarda tuş ve ardından okuyucunun konuşmaya gönderdiği metin yer alıyor. Zamanlar yaklaşık değerlerdir.
+
+00:01  Insert + Tab — Masaüstü masaüstü bölmesi
+00:05  F6 — Görev çubuğu. Başlat düğmesi
+00:09  F6 — Görev çubuğu panel. Görev çubuğu · Masaüstünü göster düğmesi
+00:13  F6 — Bildirim alanı panel. Ses 100% düğmesi
+00:17  Sağ ok — Wi-Fi ayarları düğmesi
+00:20  Sağ ok — Bluetooth ayarları düğmesi
+00:24  F6 — Masaüstü. Simge Görünümü liste
+00:28  Süper (Windows tuşu) — menü
+00:32  Aşağı ok — Donatılar alt menü D 1 bölü 11
+00:36  Aşağı ok — Erişilebilirlik alt menü E 2 bölü 11
+00:40  Esc — Masaüstü. Simge Görünümü liste

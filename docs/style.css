@@ -47,3 +47,23 @@ footer p{margin:0;font-size:.95rem}
 @media(max-width:54rem){.split,.cards,.player{grid-template-columns:minmax(0,1fr)}.art{width:min(80%,23rem);margin:1.5rem auto}.hero p{font-size:1.1rem}audio{justify-self:start}nav,.row{gap:.9rem}.player{padding:1.2rem}}
 @media(max-width:31rem){dl div{grid-template-columns:1fr}.brand img{width:3.5rem}.btn{width:100%;justify-content:center}section{padding-block:2rem}}
 @media(forced-colors:active){.btn{border-color:ButtonText}}
+
+body{overflow-wrap:anywhere}
+nav .row{gap:1.1rem}
+:target{scroll-margin-top:1.25rem}
+#tours{margin-block:2rem;padding:clamp(1rem,4vw,3rem);border:1px solid #446787;border-radius:1.25rem;background:radial-gradient(ellipse at 90% 0%,#154865,transparent 60%),#101f3c}
+#tours audio{display:block;width:min(100%,34rem);margin-block:1rem}
+#tours details{margin-block:1rem}
+.origin>p{max-width:77ch}
+.path{margin:2rem 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;counter-reset:stage}
+.path li{position:relative;list-style-type:none;border-top:2px solid var(--mint);background:linear-gradient(180deg,#14304d,transparent);padding:2rem 1.25rem 0;counter-increment:stage}
+.path li::before{content:counter(stage,decimal-leading-zero);position:absolute;top:-1.1rem;display:block;background:var(--mint);color:#052339;border-radius:2rem;padding:.2rem .7rem;font-weight:750;font-size:.95rem}
+.path h3{color:white}
+.tasks{margin-top:1.7rem;border-top:1px solid #526787}
+details{border-bottom:1px solid #526787}
+summary{font-weight:680;cursor:pointer;color:var(--ink);font-size:1.2rem;padding:1rem .5rem}
+summary::marker{color:var(--mint)}
+summary:hover,details[open] summary{color:var(--mint);background:#142741}
+details p{max-width:75ch;padding:.9rem .75rem 0}
+@media(max-width:54rem){.path{grid-template-columns:1fr}.path li{padding-top:1.5rem}}
+@media(forced-colors:active){.path li,details,#tours{border-color:CanvasText}}

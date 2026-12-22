@@ -6,7 +6,7 @@ if ($Destination) { $dest = $Destination }
 [IO.Directory]::CreateDirectory($dest)|Out-Null
 Copy-Item "$PSScriptRoot\Probe.ps1","$PSScriptRoot\Start.ps1" $dest
 $edition = if($PublicRelease){ '/define:PUBLIC_RELEASE' } else { "$PSScriptRoot\Personal.cs" }
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /target:winexe /codepage:65001 /reference:System.Management.dll "/out:$dest\AccessiMindOS.exe" "$PSScriptRoot\WslSetup.cs" "$PSScriptRoot\PanelLanguage.cs" "$PSScriptRoot\Desktop.cs" "$PSScriptRoot\ClipboardBridge.cs" "$PSScriptRoot\Keyboard.cs" "$PSScriptRoot\Audio.cs" "$PSScriptRoot\Hardware.cs" "$PSScriptRoot\Playback.cs" "$PSScriptRoot\Announce.cs" "$PSScriptRoot\Wizard.cs" "$PSScriptRoot\FirstRun.cs" "$PSScriptRoot\PanelSettings.cs" "$PSScriptRoot\Navigation.cs" "$PSScriptRoot\Account.cs" $edition
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /target:winexe /codepage:65001 /reference:System.Management.dll "/out:$dest\AccessiMindOS.exe" "$PSScriptRoot\WslSetup.cs" "$PSScriptRoot\PanelLanguage.cs" "$PSScriptRoot\Desktop.cs" "$PSScriptRoot\PanelUpdate.cs" /reference:System.Web.Extensions.dll "$PSScriptRoot\ClipboardBridge.cs" "$PSScriptRoot\Keyboard.cs" "$PSScriptRoot\Audio.cs" "$PSScriptRoot\Hardware.cs" "$PSScriptRoot\Playback.cs" "$PSScriptRoot\Announce.cs" "$PSScriptRoot\Wizard.cs" "$PSScriptRoot\FirstRun.cs" "$PSScriptRoot\PanelSettings.cs" "$PSScriptRoot\Navigation.cs" "$PSScriptRoot\Account.cs" $edition
 if($LASTEXITCODE){throw 'Derleme başarısız.'}
 if (!$PublicRelease) {
 $ibm=Join-Path $PSScriptRoot '..\ibm'

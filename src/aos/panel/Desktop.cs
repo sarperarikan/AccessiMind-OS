@@ -439,6 +439,8 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         supportProject.TextImageRelation=TextImageRelation.ImageBeforeText;
         supportProject.Disposed+=(s,e)=>{if(supportProject.Image!=null)supportProject.Image.Dispose();};
 #if PUBLIC_RELEASE
+        Add("Güncellemeleri denetle",()=>PanelUpdate.Check(Speak,true));
+        Shown+=async (o,e)=>await PanelUpdate.Check(Status,false);
         Add("Kurulum ve kullanım",()=>{Process.Start("notepad.exe","\""+Path.Combine(root,PanelLanguage.English?"Guide-en.md":"Guide-tr.md")+"\"");return Task.FromResult(true);});
 #else
         Add("Kurulum ve kullanım",()=>{Process.Start(Path.Combine(root,"Kullanim.txt"));return Task.FromResult(true);});
@@ -456,6 +458,9 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     }
     void ApplyLanguage(){
         refresh();
+#if PUBLIC_RELEASE
+        Text=Text.Replace("AccessiMind OS "+(char)0x2022,"AccessiMind OS "+typeof(Desktop).Assembly.GetName().Version.ToString(3)+" "+(char)0x2022);
+#endif
         Text=Text.Replace("AccessiMind OS •","AccessiMind OS 1.5 •");
         navigation.Translate();
         focus.Text=PanelLanguage.T("Linux masaüstü (")+Entry+")";
@@ -571,12 +576,18 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
             }
         }while(restarting);
     }
-    [STAThread] static void Main(){
+    [STAThread] static void Main(string[] args){
+#if PUBLIC_RELEASE
+        if(PanelUpdate.Bootstrap(args))return;
+#endif
         bool first;
         using(var mutex=new System.Threading.Mutex(true,@"Local\AccessiMindOS1",out first)){
             if(!first){MessageBox.Show(PanelLanguage.T("AccessiMind OS zaten açık. Denetim paneline geçin."));return;}
             Application.EnableVisualStyles();
             Application.Run(new Desktop());
+#if PUBLIC_RELEASE
+            PanelUpdate.Finish();
+#endif
         }
     }
 }

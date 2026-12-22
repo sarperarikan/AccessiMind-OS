@@ -5,7 +5,7 @@
 
 **A Debian desktop you can navigate by ear and keyboard.**
 
-English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.github.io/AccessiMind-OS/) · [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases) · [Report an issue](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
+English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.github.io/AccessiMind-OS/) · [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5) · [Report an issue](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
 
 </div>
 
@@ -19,6 +19,20 @@ Try the live desktop from USB or open it inside Windows. AccessiMind Reader, a p
 | [USB 1.4 TTS](#usb) | Intel or AMD x64, BIOS or UEFI. Secure Boot is not supported. |
 
 > **[Source coverage](https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md)** — This preview does not include all Nix dependency sources. Third-party redistribution conditions have not all been verified.
+
+## From NVDA to a Linux desktop
+
+AccessiMind Reader builds on [Linda](https://github.com/getlinda/linda), a Linux port of the NVDA screen reader developed by NV Access and contributors. AccessiMind adds Turkish interface strings and commands for panels and frames. Speech uses eSpeak NG. This independent adaptation does not imply NV Access endorsement or compatibility with every Windows add-on. [Reader provenance](notices/reader/PROVENANCE.txt)
+
+Try a task without a mouse. Press F6 to reach the notification area and move right to Wi-Fi. Use Super to open Start, then explore Accessibility. Open LibreOffice to write, browse software in the store or choose an AI provider in OpenDive.
+
+[Listen to the 44-second desktop tour and follow the keys](https://sarperarikan.github.io/AccessiMind-OS/#tours)
+
+## Automatic Windows panel updates
+
+Already using 1.5? Close the panel. Save the matching patch inside the folder containing AccessiMindOS.exe and run the patch once. Reopen AccessiMindOS.exe. [Get the patch](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.1)
+
+Starting with 1.5.1, the panel checks GitHub on launch, verifies the release signature and applies newer compatible patches when you close it. Check manually with Alt+M → Help → Check for updates. Preview updates are included. Your Linux disk, settings and USB image stay unchanged.
 
 <a id="download"></a>
 ## Download and verify
@@ -34,7 +48,7 @@ Download [download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMin
 | Bootable image | `python download.py iso` |
 | Component sources | `python download.py sources` |
 
-**Manual alternative.** Get every numbered part of your chosen file from [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases), starting with `.001`. Join them in order using 7-Zip File Manager → File → Combine files. Compare the finished file with `SHA256SUMS.txt`. For installed mode, also download the Setup EXE. Keep the original filenames.
+**Manual alternative.** Get every numbered part of your chosen file from [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5), starting with `.001`. Join them in order using 7-Zip File Manager → File → Combine files. Compare the finished file with `SHA256SUMS.txt`. For installed mode, also download the Setup EXE. Keep the original filenames.
 
 ## Windows
 
