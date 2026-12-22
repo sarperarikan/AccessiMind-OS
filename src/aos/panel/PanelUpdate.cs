@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
 internal static class PanelUpdate {
     const string Key = "<RSAKeyValue><Modulus>w4f+pH0G9pzEXChqHQVaDOYWRzjSRCiQ6Lbf4Gwq9dl0dS3Ppf/HlAFR7IYsbAFMc+gvQY5wONwuRwo4GDk+gwcgyv8faR6Gma2p+n7hcZrplnJBZopG8mwdehJh1WEKPcNKZCfO3orT+j4UNpWaCJJxWpruZ+IO40mJAH0ghscY8D/78hVDDwMlRZr9OyYSXotFhuJRnj4jn4+zbB13epVsi976VCjPf3IIc6kruRm1X9u0sGXn2ci7yVTHp1kErebByEbXEcPJZzKfrjER52grqfRsoFtPfYwVeyFjRVyh6Dw67PGYaEl1x09Vbcf8NExJU+Actp8+pPFF1FgvX53+kvHZeg0f5F3QozJ3LJTH3gQNIxUZliaT8v8gHu1G7266bDuqVktJQpLZWpcSSHrtE79sBLg1Ziinkzr7A6ha9SYrbVoIPVO/iP0wThYSgW7Sg3XdX8XJT0SkgVROJNCH/np87o4awDQVEgM898WUwJYAHyErixeDGC2iN+ZF</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
     // windows.py expands this marker separately for installed and portable builds.

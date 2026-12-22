@@ -1,0 +1,1 @@
+AccessiMind Reader Linux port, 2026-12-22. Source and authors in manifest.ini. Linux support only.

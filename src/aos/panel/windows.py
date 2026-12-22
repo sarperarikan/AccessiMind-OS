@@ -29,6 +29,9 @@ def build(tmp,variant):
                 if p.suffix not in (".cs",".ps1"):shutil.copyfile(p,target); continue
                 text=p.read_text(encoding="utf-8-sig").replace("AccessiMind-OS","AccessiMind-OS-"+variant)
                 target.write_text(text,encoding="utf-8-sig")
+    if public:
+        import runpy
+        runpy.run_path(str(src/"aos/panel/bundle_extras.py"))["prepare"](src,tree)
     sp.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-File",str(tree/"panel/build.ps1"),"-Destination",str(dest)]+(["-PublicRelease"] if public else []),check=True)
     (dest/"Chrome").mkdir()
     for file in ["Chrome.ps1","README.md","install.sh"]:

@@ -80,6 +80,9 @@ class Desktop : Form {
             await Run(guest+"sh -c \"if test -x /usr/bin/accessimind-language; then /usr/bin/accessimind-language "+(PanelLanguage.English?"en":"tr")+"; fi\"");
 #if !PUBLIC_RELEASE
             await Personal.Install(user);
+#else
+            try{await ReaderExtras.Install(user);}
+            catch(Exception){Status(PanelLanguage.English?"Reader extensions could not be installed.":"Okuyucu eklentileri kurulamadı.");}
 #endif
             await Hardware.MountPending();
             Audio.User=user;
@@ -504,19 +507,24 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
             Speak(PanelLanguage.English?"Check Windows Ollama and Linux port 11434.":"Windows Ollama uygulamasını ve Linux’ta 11434 bağlantı noktasını kontrol edin.");
         }
     }
-#if !PUBLIC_RELEASE
     Process StartIbm(){
         string engine=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             @"nvda\addons\IBMTTS\synthDrivers\ibmtts\ECI.DLL");
+#if PUBLIC_RELEASE
+        if(!Account.Valid(user) || !File.Exists(engine))return null;
+        string helper;
+        try{helper=ReaderExtras.Helper();}
+        catch(Exception){Status(PanelLanguage.English?"IBM TTS bridge unavailable.":"IBM TTS köprüsü kullanılamıyor.");return null;}
+#else
         string helper=Path.Combine(root,"IbmHost.exe");
         if(!Account.Valid(user) || !File.Exists(engine) || !File.Exists(helper) ||
            !File.Exists(Path.Combine(root,"Personal.tar")))return null;
+#endif
         try{
             return Process.Start(new ProcessStartInfo(helper,user+" "+Process.GetCurrentProcess().Id){
                 CreateNoWindow=true,UseShellExecute=false});
         }catch(System.ComponentModel.Win32Exception){return null;}
     }
-#endif
     async void StartSession(){
         do {
             bool resume=restarting;
@@ -539,12 +547,9 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                 await Audio.Restore(Status);
                 var args=launchArgs;
                 Speak(PanelLanguage.T("Linux masaüstü ve AccessiMind Okuyucu hazırlanıyor."));
-#if !PUBLIC_RELEASE
                 using(var ibm=StartIbm()){
                     try{
-#endif
                     await Run(guest+Hardware.LaunchPrefix()+"env "+PanelSettings.Launch(user)+FirstRun.EnvironmentArgs+"AM_KEYBOARD="+PanelLanguage.KeyboardLayout+" /usr/local/bin/am-broker "+args,session:true);
-#if !PUBLIC_RELEASE
                     }
                     finally{
                         if(ibm!=null && !ibm.HasExited){
@@ -552,7 +557,6 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                         }
                     }
                 }
-#endif
                 Status(PanelLanguage.T("Linux masaüstü kapandı."));
             }catch(Exception ex){Status(ex.Message);}
             {

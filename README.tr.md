@@ -30,9 +30,19 @@ Fare kullanmadan bir görev deneyin. F6 ile bildirim alanına, sağ okla Wi-Fi a
 
 ## Windows paneli için otomatik güncelleme
 
-1.5 kullanıyorsanız paneli kapatın. Sürümünüze uygun yamayı AccessiMindOS.exe ile aynı klasöre kaydedip bir kez çalıştırın. AccessiMindOS.exe dosyasını yeniden açın. [Yamayı indir](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.1)
+1.5 kullanıyorsanız paneli kapatın. Sürümünüze uygun yamayı AccessiMindOS.exe ile aynı klasöre kaydedip bir kez çalıştırın. AccessiMindOS.exe dosyasını yeniden açın. [Yamayı indir](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.2)
 
-1.5.1 ile panel her açılışta GitHub’ı denetler, uyumlu yeni yamanın imzasını doğrular ve kapandığında yamayı uygular. Elle denetlemek için Alt+M → Yardım → Güncellemeleri denetle yolunu kullanın. Ön sürümler dahildir. Linux diski, ayarlar ve USB kalıbı değişmez.
+1.5.2 ile panel her açılışta GitHub’ı denetler, uyumlu yeni yamanın imzasını doğrular ve kapandığında yamayı uygular. Elle denetlemek için Alt+M → Yardım → Güncellemeleri denetle yolunu kullanın. Ön sürümler dahildir. Linux diski, ayarlar ve USB kalıbı değişmez.
+
+## Nesne dolaşımı ve IBM TTS
+
+1.5.2 Windows paneliyle Linux’a geçin. Insert+Ctrl+Shift+Boşluk ile gelişmiş nesne dolaşımını açın. Oklarla nesne ağacında gezinin. Düğmeler için B, yazı alanları için E, başlıklar için H kullanın. Geri gitmek için Shift ekleyin. Enter öğeyi çalıştırır, Esc kipten çıkar. Insert+Ctrl+Enter penceredeki nesneleri listeler.
+
+Windows NVDA profilinizde lisanslı IBM TTS motoru kuruluysa panel motoru algılayıp yerel köprüyü başlatır. Linux’ta okuyucu menüsünün konuşma ayarlarından IBM TTS’yi seçin. Köprüyle İngilizce sesleri kullanabilirsiniz. Türkçe için eSpeak NG’yi seçin. IBM motoru ve ses dosyaları pakete dahil değildir.
+
+[Doğrudan Linux kurulumu için nesne dolaşımı eklentisi](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.5.2/enhancedObjectNavigation.nvda-addon)
+
+Doğrudan Linux kurulumunda eklentiyi ZIP olarak boş ~/.config/linda/addons/enhancedObjectNavigation/ dizinine açın. Okuyucuyu yeniden başlatın. IBM köprüsü Windows panelini gerektirir.
 
 <a id="download"></a>
 ## İndirme ve doğrulama

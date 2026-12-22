@@ -30,9 +30,19 @@ Try a task without a mouse. Press F6 to reach the notification area and move rig
 
 ## Automatic Windows panel updates
 
-Already using 1.5? Close the panel. Save the matching patch inside the folder containing AccessiMindOS.exe and run the patch once. Reopen AccessiMindOS.exe. [Get the patch](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.1)
+Already using 1.5? Close the panel. Save the matching patch inside the folder containing AccessiMindOS.exe and run the patch once. Reopen AccessiMindOS.exe. [Get the patch](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.2)
 
-Starting with 1.5.1, the panel checks GitHub on launch, verifies the release signature and applies newer compatible patches when you close it. Check manually with Alt+M → Help → Check for updates. Preview updates are included. Your Linux disk, settings and USB image stay unchanged.
+Starting with 1.5.2, the panel checks GitHub on launch, verifies the release signature and applies newer compatible patches when you close it. Check manually with Alt+M → Help → Check for updates. Preview updates are included. Your Linux disk, settings and USB image stay unchanged.
+
+## Object navigation and IBM TTS
+
+In the 1.5.2 Windows panel, press Insert+Ctrl+Shift+Space in Linux to enable Enhanced Object Navigation. Use arrows to explore the object tree, B for buttons, E for edit fields and H for headings. Add Shift to move back. Press Enter to activate or Escape to leave. Insert+Ctrl+Enter lists objects in the window.
+
+Already have a licensed IBM TTS engine in your Windows NVDA profile? The panel starts a local bridge when it detects the engine. In the Linux reader menu, open speech settings and select IBM TTS. The bridge offers English voices. Use eSpeak NG for Turkish. The IBM engine and voice files are not bundled.
+
+[Object navigation add-on for native Linux](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.5.2/enhancedObjectNavigation.nvda-addon)
+
+On native Linux, extract the add-on as a ZIP to an empty ~/.config/linda/addons/enhancedObjectNavigation/ directory, then restart Reader. The IBM bridge requires the Windows panel.
 
 <a id="download"></a>
 ## Download and verify
