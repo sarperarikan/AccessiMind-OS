@@ -9,11 +9,21 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 </div>
 
+## AccessiMind Reader 1.1.4 · Source update
+
+Press Insert+N and choose Preferences → Settings. The duplicate settings entry is gone. Preferences also lets you edit speech dictionaries, change symbol pronunciation and assign input gestures.
+
+Use Insert+Alt+Space to browse objects. Hold Insert+Shift+Alt and use the arrow keys to select a TouchWiz Access rotor type and navigate. Keyboard controls were tested in English and Turkish. Physical touchpad support remains unverified.
+
+The Debian and standalone Linux builds use the same modules. The 1.1.1 downloads below predate these changes.
+
+[1.1.4 source and guide](src/reader-standalone/README.md)
+
 ## AccessiMind Reader 1.1.1
 
 Reach Start, volume and Wi-Fi from the keyboard. Choose DEB, RPM, Arch or the portable build for x86-64 Linux.
 
-[Download the standalone Linux preview](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.1-preview) · [Installation guide](src/reader-standalone/README.md)
+[Download the standalone Linux preview](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.1-preview) · [1.1.1 installation guide](https://github.com/sarperarikan/AccessiMind-OS/blob/1dfab34637e1000c92963e4c1640d4df5f845b9a/src/reader-standalone/README.md)
 
 ## [Release notes · AccessiMind Reader 1.1.0](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview)
 

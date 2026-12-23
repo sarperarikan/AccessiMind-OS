@@ -1,7 +1,20 @@
-# AccessiMind Reader 1.1.1 Preview
+# AccessiMind Reader 1.1.4 Preview
 
 | Tuş / Shortcut | Türkçe | English |
 | --- | --- | --- |
+| Insert+Shift+Alt+D | Varsayılan konuşma sözlüğü | Default speech dictionary |
+| Insert+Shift+Alt+Y | Noktalama ve imla sözlüğü | Symbol pronunciation |
+| Insert+Shift+Alt+I | Girdi hareketleri | Input gestures |
+| Insert+Shift+Alt+W | TouchWiz dokunmatik yüzey | TouchWiz touchpad |
+| Insert+Shift+Alt+↑/↓ | Rotor türü | Rotor type |
+| Insert+Shift+Alt+←/→ | Önceki veya sonraki öğe | Previous or next item |
+| Insert+Shift+Alt+Enter | Rotor öğesini etkinleştir | Activate rotor item |
+| Insert+N, Enter, Enter | Tercihler → Ayarlar | Preferences → Settings |
+| Insert+Shift+Alt+S | Okuyucu ayarları | Reader settings |
+| Ctrl+L | Ayar kategorilerine dön | Return to settings categories |
+| Insert+Alt+Space | Nesne taramasını aç veya kapat | Toggle object browse mode |
+| B, E, K, H | Düğme, yazı alanı, bağlantı, başlık. Shift ile geri | Button, edit, link, heading. Shift to reverse |
+| Enter, Escape | Etkinleştir, taramadan çık | Activate, exit browse mode |
 | Insert+Shift+Alt+P | Panel. Erişilemezse açık pencereler | Panel or open windows |
 | Insert+Shift+Alt+T | Bildirim alanı. Erişilemezse ayarlar | Notification area or settings |
 | Insert+Shift+Alt+M | Masaüstü menüleri. Erişilemezse uygulamalar | Desktop menus or applications |

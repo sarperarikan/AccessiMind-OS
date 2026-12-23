@@ -11,7 +11,7 @@ cp -a "$r/usr/." "$tmp/usr/"
 cp "$r/opt/accessimind-reader-preview/docs/copying.txt" "$tmp/usr/share/doc/accessimind-reader-preview/copyright"
 cat >"$tmp/DEBIAN/control" <<EOF
 Package: accessimind-reader-preview
-Version: 1.1.1-1
+Version: 1.1.4-1
 Section: utils
 Priority: optional
 Architecture: amd64
@@ -25,7 +25,7 @@ Description: Linux desktop screen reader with speech and braille
  Use a graphical desktop with PulseAudio or PipeWire Pulse.
 EOF
 chmod 755 "$tmp"
-dpkg-deb --root-owner-group --threads-max=2 -Zzstd -z5 -b "$tmp" "$dest/accessimind-reader-preview_1.1.1-1_amd64.deb"
+dpkg-deb --root-owner-group --threads-max=2 -Zzstd -z5 -b "$tmp" "$dest/accessimind-reader-preview_1.1.4-1_amd64.deb"
 cd "$dest"
 dpkg-scanpackages . /dev/null >Packages
 gzip -n -9c Packages >Packages.gz

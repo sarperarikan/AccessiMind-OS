@@ -22,3 +22,5 @@ nix --extra-experimental-features 'nix-command flakes' build "path:$PWD"
 The file paths lists the actual Nix runtime closure. It is an inventory,
 not a complete third-party source archive. Check all third-party terms,
 source availability and exact versions before external distribution.
+
+TouchWiz Access Linux adaptation, 0.3.38-dev2. strokes.py adapted from TouchWiz Access, Copyright (C) 2026 AccessiMind Contributors, GPL-2.0-or-later. See copying.txt. No credentials or private preferences included.

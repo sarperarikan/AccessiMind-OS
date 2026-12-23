@@ -17,6 +17,9 @@ box.add(Gtk.Label(label=help_text,wrap=True,max_width_chars=46))
 menu=Gtk.Button.new_with_mnemonic("_Okuyucu menüsünü aç" if tr else "_Open reader menu")
 box.add(menu)
 menu.connect("clicked",lambda *_:dialog.response(1))
+settings=Gtk.Button.new_with_mnemonic("_Ayarlar…" if tr else "_Settings…")
+box.add(settings)
+settings.connect("clicked",lambda *_:dialog.response(3))
 dialog.add_button("_Yeniden başlat" if tr else "_Restart",2)
 dialog.add_button("_Kapat" if tr else "_Close",Gtk.ResponseType.CLOSE)
 dialog.show_all()
@@ -24,8 +27,8 @@ menu.grab_focus()
 choice=dialog.run()
 dialog.destroy()
 while Gtk.events_pending(): Gtk.main_iteration()
-if choice==1:
-    subprocess.run(["xdotool","sleep","0.2","key","Insert+n"])
+if choice in (1,3):
+    subprocess.run(["xdotool","sleep","0.2","key","--clearmodifiers","Insert+n" if choice==1 else "Insert+Shift_L+Alt_L+s"])
 elif choice==2:
     env=dict(os.environ)
     if env.get("AM_READER_PULSE"):env["PULSE_SERVER"]=env["AM_READER_PULSE"]

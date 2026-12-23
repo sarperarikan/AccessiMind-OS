@@ -4,7 +4,7 @@
 %global _build_id_links none
 %global _binary_payload w3T2.zstdio
 Name: accessimind-reader-preview
-Version: 1.1.1
+Version: 1.1.4
 Release: 1
 Summary: AccessiMind Reader Preview screen reader for Linux desktops
 License: GPL-2.0-or-later AND LicenseRef-Bundled-Components

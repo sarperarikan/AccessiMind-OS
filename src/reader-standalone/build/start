@@ -12,7 +12,7 @@ if [[ ! -x "$here$app/bin/linda" || ! -f "$here$pulse/lib/libpulse.so.0" ]]; the
   text 'Incomplete installation. Extract the whole archive.' 'Kurulum eksik. Arşivin tamamını çıkarın.' >&2; exit 1
 fi
 case ${1:-} in
- --version) echo "AccessiMind Reader Preview 1.1.1"; exit 0;;
+ --version) echo "AccessiMind Reader Preview 1.1.4"; exit 0;;
  --autostart-on|--autostart-off)
     exec python3 "$here/autostart.py" "$1" "$here/start";;
 esac
@@ -42,7 +42,7 @@ else
     exit 1
 fi
 if [[ ${1:-} == --doctor ]]; then
-    echo "AccessiMind Reader Preview 1.1.1 · x86_64 · ${runner[0]}"
+    echo "AccessiMind Reader Preview 1.1.4 · x86_64 · ${runner[0]}"
     echo "$profile"
     echo "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-?}"
     "${runner[@]}" /bin/test -x "$app/bin/linda"

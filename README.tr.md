@@ -9,11 +9,21 @@
 
 </div>
 
+## AccessiMind Okuyucu 1.1.4 · Kaynak kodu
+
+Insert+N ile Tercihler → Ayarlar yolunu açın. Ana menüdeki ikinci ayarlar bağlantısı kaldırıldı. Tercihler altında konuşma sözlüklerini, noktalama işaretlerinin okunuşunu ve girdi hareketlerini düzenleyebilirsiniz.
+
+Insert+Alt+Boşluk ile nesneleri tarayın. TouchWiz Access rotorunda Insert+Shift+Alt ve ok tuşlarıyla öğe türünü seçip gezinin. Klavye denetimleri Türkçe ve İngilizce sınandı. Fiziksel dokunmatik yüzey desteği henüz doğrulanmadı.
+
+Debian ve bağımsız Linux okuyucusu aynı modülleri kullanıyor. Aşağıdaki 1.1.1 indirmeleri bu değişiklikleri içermiyor.
+
+[1.1.4 kaynakları ve kılavuz](src/reader-standalone/README.tr.md)
+
 ## AccessiMind Okuyucu 1.1.1
 
 Başlat, ses ve Wi-Fi denetimlerine klavyeyle ulaşın. x86-64 Linux için DEB, RPM, Arch veya taşınabilir paketi seçin.
 
-[Bağımsız Linux ön sürümünü indir](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.1-preview) · [Kurulum kılavuzu](src/reader-standalone/README.tr.md)
+[Bağımsız Linux ön sürümünü indir](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.1-preview) · [1.1.1 kurulum kılavuzu](https://github.com/sarperarikan/AccessiMind-OS/blob/1dfab34637e1000c92963e4c1640d4df5f845b9a/src/reader-standalone/README.tr.md)
 
 ## [Sürüm notları · AccessiMind Okuyucu 1.1.0](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview)
 

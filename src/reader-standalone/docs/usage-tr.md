@@ -48,3 +48,26 @@ Wayland’da konuşma duyulsa bile kısayollar için ayrı `linda-keyd` sistem h
 - Denetimler başarılıysa `accessimind-reader-preview --autostart-on` ile kullanıcı oturumu açıldığında başlatmayı etkinleştirin. Kapatmak için `accessimind-reader-preview --autostart-off` kullanın. Bu ayar oturum açma ekranını kapsamaz.
 
 Bir sorunu bildirirken dağıtım ve masaüstü sürümünü, oturum türünü, tuşları, beklenen ve duyulan metni yazın. Günlüklerden özel bilgileri çıkarın.
+
+<!-- reader112 -->
+## Okuyucu ayarları ve nesne taraması
+
+Insert+Shift+Alt+S tuşlarına basın veya Insert+N ile Tercihler → Ayarlar yolunu izleyin. Oklarla kategori seçin. Tab ile seçeneklere, Ctrl+L ile kategorilere geçin. Uygula kaydeder ve pencereyi açık tutar. Tamam kaydedip kapatır. Escape henüz uygulanmamış değişiklikleri iptal eder.
+
+Etkin penceredeki nesneleri taramak için Insert+Alt+Boşluk tuşlarına basın. Oklarla gezinin. B düğme, K bağlantı, H başlık, E yazı alanı, X onay kutusu, T tablo, M menü öğesi arar. Geriye aramak için Shift tuşunu basılı tutun. Enter veya Boşluk geçerli nesneyi etkinleştirir. Yazmadan önce Escape ile çıkın. Bu kip uygulamanın erişilebilirlik ağacını kullanır. Korumalı öğeleri atlar ve pencere değiştiğinde kapanır. Desteklenen uygulamalarda Insert+Boşluk belge tarama kipini yönetmeye devam eder.
+
+Insert+N tuşlarını bırakın ve Tercihler → Ayarlar için iki kez Enter tuşuna basın. Sağ ok da alt menüyü açar. MATE ve GNOME üzerinde Linux masaüstü kategorisi metin imleci ve animasyon tercihlerini masaüstü hesabınıza uygular. Yalnızca desteklenen seçenekler gösterilir.
+
+## Konuşma sözlükleri, imla ve girdi hareketleri
+
+Insert+N ile Tercihler alt menüsünü açın. Konuşma sözlüklerinde varsayılan, sese özel veya geçici sözlüğü seçin. Varsayılan sözlüğü doğrudan açmak için Insert+Shift+Alt+D kullanın. Ctrl+N ile bir kayıt ekleyin. Aranacak sözcüğü ve okunuşunu girin, Enter ile kabul edin. Ctrl+S ile listeyi uygulayın. Geçici sözlük yalnızca bu oturumda kullanılır.
+
+Insert+Shift+Alt+Y ile noktalama ve imla sözlüğünü açın. Ctrl+F ile süzün, Tab ile sembol listesine ve okunuş alanına geçin. Ctrl+N yeni sembol ekler. Düzeyi ve koruma seçeneğini belirleyip Ctrl+S ile kaydedin.
+
+Insert+Shift+Alt+I ile Girdi Hareketleri’ni açın. Ctrl+F ile komutu bulun, ağaçta komutu seçin. Ekle ile hareketi yakalayabilir veya Ctrl+M ile NVDA+Control+F8 gibi bir kısayol yazabilirsiniz. Tamam ile kaydedin.
+
+## TouchWiz Access
+
+Araçlar menüsünde TouchWiz Access’i seçin veya Insert+Shift+Alt+W tuşlarına basın. Bildirim alanı Insert+Shift+Alt+T olarak kalır. Dokunmatik yüzey varsayılan olarak kapalıdır. Etkin yerel oturumda okunabilen çoklu dokunma destekli bir Linux yüzeyi gerekir. Sistem hareketleri de etkin kalır. WSL’de ham temaslar aktarılmıyorsa klavyeyi kullanın.
+
+Insert+Shift+Alt ile aşağı ve yukarı ok rotor türünü değiştirir. Sağ ve sol okla türe göre gezinin, Enter ile etkinleştirin. Fiziksel yüzeyde iki parmağı çevirerek tür seçin. Bir parmakla sağa veya sola kaydırın ve iki kez dokunarak etkinleştirin. Yukarı ve aşağı kaydırma önceki ve sonraki alana geçer. Üç parmakla yatay kaydırma pencereyi değiştirir. Üç parmakla çift dokunma kopyalar, üç kez dokunma yapıştırır. Dört parmakla tek dokunma kuruluysa OpenDive’ı açar. Windows yapay zekâ hizmetleri, hesaplar ve özel hareket profilleri aktarılmaz.

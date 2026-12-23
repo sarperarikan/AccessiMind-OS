@@ -1,5 +1,5 @@
 pkgname=accessimind-reader-preview
-pkgver=1.1.1
+pkgver=1.1.4
 pkgrel=1
 pkgdesc='Screen reader for Linux desktops based on the Linda port of NVDA'
 url='https://github.com/sarperarikan/AccessiMind-OS'

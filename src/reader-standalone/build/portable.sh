@@ -6,7 +6,7 @@ out=$(realpath -m "${2:?output}")
 mkdir -p "$out"
 tmp=$(mktemp -d /var/tmp/reader-portable.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
-name=accessimind-reader-preview-1.1.1-linux-x86_64
+name=accessimind-reader-preview-1.1.4-linux-x86_64
 mkdir "$tmp/$name"
 install -m755 build/install.py "$tmp/$name/"
 cp build/accessimind-reader-preview.desktop "$tmp/$name/"

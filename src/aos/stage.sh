@@ -86,6 +86,15 @@ native)
 esac
 bash "$src/office/setup.sh" "$R"
 bash "$src/store/setup.sh" "$R"
+# Include the standalone Reader commands in both fresh native and WSL images.
+readerModules="$src/../reader-standalone"
+(cd "$readerModules" && sha256sum --strict -c BUILD-SHA256SUMS)
+install -m644 "$readerModules"/globalPlugins/am_*.py "$R$app/share/linda/globalPlugins/"
+install -d "$R$app/share/linda/globalPlugins/touchwizAccess"
+install -m644 "$readerModules"/globalPlugins/touchwizAccess/*.py "$R$app/share/linda/globalPlugins/touchwizAccess/"
+install -d "$R/usr/share/doc/accessimind-reader"
+install -m644 "$readerModules"/docs/usage-*.md "$R/usr/share/doc/accessimind-reader/"
+
 bash "$src/ai/setup.sh" "$R"
 bash "$src/opendive/setup.sh" "$R"
 # Do not ship build-machine state or DNS configuration.
