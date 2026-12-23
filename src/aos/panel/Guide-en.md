@@ -18,6 +18,8 @@ If Windows requires a restart, save your work, restart Windows and reopen the ap
 
 ## Wizard and controls
 
+After setup, the panel remembers your username, switching shortcuts, language, keyboard layout and accessibility choices. It does not store your password. Subsequent launches skip setup unless the settings are missing or invalid, or the entry shortcut is unavailable. To reopen setup, press Alt+M, expand Session and choose Run setup wizard again. Applying changes to an active session restarts Linux. Save your work first.
+
 From Wi-Fi, open Windows settings, connect, return with Alt+Tab and refresh the status. You can continue offline. The reader is enabled by default. You can start Magnifier or open Color and contrast at sign-in.
 
 Press Alt+M for the left menu. Use Up and Down to navigate, Right to expand, Left to collapse, Enter or Space to activate and Escape to close. F6 and Shift+F6 cycle between the menu, commands and status log. Default shortcuts are Alt+Shift+G for Linux and Windows+Shift+G for Windows.

@@ -18,6 +18,8 @@ Windows yeniden başlatma isterse çalışmalarınızı kaydedip bilgisayarı ye
 
 ## Sihirbaz ve panel
 
+İlk kurulumu tamamladığınızda panel kullanıcı adını, geçiş kısayollarını, dili, klavye düzenini ve erişilebilirlik tercihlerini kaydeder. Parola kaydedilmez. Sonraki açılışlarda kurulum otomatik atlanır. Ayarlar eksik veya geçersizse ya da giriş kısayolu kullanılamıyorsa sihirbaz yeniden açılır. Elle açmak için Alt+M ile Oturum grubuna gidin ve İlk kurulum sihirbazını yeniden çalıştır komutunu seçin. Açık oturumda değişiklikleri uygulamak için Linux yeniden başlatılır. Önce çalışmalarınızı kaydedin.
+
 Wi-Fi sayfasında Windows ayarlarını açıp bağlanın, Alt+Tab ile dönün ve durumu yenileyin. Çevrimdışı da ilerleyebilirsiniz. Erişilebilirlikte okuyucu varsayılan olarak açıktır. Büyüteci veya renk ve kontrast ayarlarının açılmasını seçebilirsiniz.
 
 Alt+M ile soldaki menüye geçin. Yukarı ve aşağı okla gezin. Sağ okla grubu genişletin, sol okla daraltın. Enter veya Boşluk seçimi çalıştırır. Escape menüyü kapatır. F6 ve Shift+F6 ile menü, komutlar ve durum günlüğü arasında ilerleyin. Varsayılan olarak Alt+Shift+G Linux'a, Windows+Shift+G Windows'a geçer.

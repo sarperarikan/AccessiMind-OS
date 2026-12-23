@@ -32,16 +32,26 @@ class Desktop : Form {
     static bool ValidChord(uint m,uint key){
         return (m==5||m==12||m==6||m==3) && key>=65 && key<=90 && !(m==12 && (key==76||key==83));
     }
-    void LoadPrefs(){
-
-        try{
-            string[] fields=PanelSettings.Lines(Prefs);
-            uint a,b,c,d;
-            if(fields.Length==5 && Account.Valid(fields[0]) && uint.TryParse(fields[1],out a) && uint.TryParse(fields[2],out b)
-                && uint.TryParse(fields[3],out c) && uint.TryParse(fields[4],out d) && ValidChord(a,b) && ValidChord(c,d) && (a!=c||b!=d)){
-                user=fields[0];entryMods=a;entryKey=b;keyboard.ExitMods=c;keyboard.ExitKey=d;
-            }
-        }catch(IOException){Status(PanelLanguage.T("Tercihler okunamadı. Varsayılanlar kullanılacak."));}
+    // Startup.txt is the commit record. Older panels already wrote it last.
+    internal static string[] StartupProfile(){
+        var fields=PanelSettings.Lines(Prefs);
+        var language=PanelSettings.Lines("PanelLanguage.txt");
+        var bits=PanelSettings.Read("Accessibility.txt").Trim();
+        uint a,b,c,d;
+        if(fields.Length!=5 || !Account.Valid(fields[0]) || !uint.TryParse(fields[1],out a)
+            || !uint.TryParse(fields[2],out b) || !uint.TryParse(fields[3],out c) || !uint.TryParse(fields[4],out d)
+            || !ValidChord(a,b) || !ValidChord(c,d) || (a==c && b==d)
+            || language.Length!=2 || (language[0]!="en" && language[0]!="tr")
+            || (language[1]!="tr" && language[1]!="tr:f" && language[1]!="us")
+            || bits.Length!=3 || bits.Trim('0','1').Length!=0)return null;
+        return fields;
+    }
+    bool LoadPrefs(){
+        var fields=StartupProfile();
+        if(fields==null)return false;
+        user=fields[0];entryMods=uint.Parse(fields[1]);entryKey=uint.Parse(fields[2]);
+        keyboard.ExitMods=uint.Parse(fields[3]);keyboard.ExitKey=uint.Parse(fields[4]);
+        return true;
     }
     void SavePrefs(){
         try{
@@ -50,28 +60,72 @@ class Desktop : Form {
     }
     const string SetupArgs="-NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File ";
     string Setup{get{return SetupArgs+"\""+root+"Start.ps1\"";}}
-    async Task<bool> Configure(){
+    Wizard pendingWizard;
+    bool Available(uint mods,uint key){
+        if(hotkey && entryMods==mods && entryKey==key)return true;
+        if(!RegisterHotKey(Handle,2,0x4000|mods,key))return false;
+        UnregisterHotKey(Handle,2);
+        return true;
+    }
+    async Task<Wizard> SelectSettings(){
         Hardware.PendingFolder=null;
         var scan=await Run(Setup+" -ScanOnly",true);
         if(String.IsNullOrWhiteSpace(scan))throw new Exception(PanelLanguage.T("Donanım taraması tamamlanamadı."));
+        bool english=PanelLanguage.English;
         for(;;){
-            string password;
-            using(var wizard=new Wizard(scan,user,entryMods,entryKey,keyboard.ExitMods,keyboard.ExitKey)){
-                if(wizard.ShowDialog(this)!=DialogResult.OK)return false;
+            var wizard=new Wizard(scan,user,entryMods,entryKey,keyboard.ExitMods,keyboard.ExitKey);
+            if(wizard.ShowDialog(this)!=DialogResult.OK){
+                wizard.Dispose();Hardware.PendingFolder=null;
+                PanelLanguage.English=english;
+                return null;
+            }
+            if(Available(wizard.EntryMods,wizard.EntryKey))return wizard;
+            MessageBox.Show(this,Label(wizard.EntryMods,wizard.EntryKey)+PanelLanguage.T(" Windows’ta kullanılıyor. Başka geçiş tuşu seçin."),Text);
+            wizard.Dispose();
+            PanelLanguage.English=english;
+            Hardware.PendingFolder=null;
+        }
+    }
+    async Task RunWizard(){
+        if(starting || stopping || storeRunning)return;
+        if(!ready){StartSession(true);return;}
+        bool english=PanelLanguage.English;
+        var wizard=await SelectSettings();
+        if(wizard==null)return;
+        if(ready && !starting && !stopping && !storeRunning){
+            pendingWizard=wizard;
+            Power(true,false);
+            if(restarting)return;
+            pendingWizard=null;
+        }
+        wizard.Dispose();
+        PanelLanguage.English=english;
+        Hardware.PendingFolder=null;
+    }
+    async Task<bool> Configure(bool force){
+        var wizard=pendingWizard;
+        pendingWizard=null;
+        if(wizard==null){
+            bool saved=LoadPrefs();
+            if(!force && saved && !Available(entryMods,entryKey)){
+                MessageBox.Show(this,Entry+PanelLanguage.T(" Windows’ta kullanılıyor. Başka geçiş tuşu seçin."),Text);
+                force=true;
+            }
+            if(force || !saved){
+                wizard=await SelectSettings();
+                if(wizard==null)return false;
+            }
+        }
+        using(wizard){
+            string password=null;
+            if(wizard!=null){
                 PanelLanguage.KeyboardLayout=wizard.KeyboardLayout;
-                ApplyLanguage();
                 entryKey=wizard.EntryKey;entryMods=wizard.EntryMods;
                 keyboard.ExitMods=wizard.ExitMods;keyboard.ExitKey=wizard.ExitKey;
                 user=wizard.UserName;
-                if(!RegisterHotKey(Handle,1,0x4000|entryMods,entryKey)){
-                    MessageBox.Show(this,Entry+PanelLanguage.T(" Windows’ta kullanılıyor. Başka geçiş tuşu seçin."),Text);
-                    continue;
-                }
-                UnregisterHotKey(Handle,1);
-                PanelLanguage.Save(this);
-                wizard.SaveAccessibility();
                 password=wizard.Password;
             }
+            ApplyLanguage();
             try{
                 launchArgs=await Run(Setup,true);
                 if(!System.Text.RegularExpressions.Regex.IsMatch(launchArgs,@"^\d+ \d+ (low|balanced|high)$"))throw new Exception(PanelLanguage.T("Profil alınamadı."));
@@ -86,7 +140,11 @@ class Desktop : Form {
 #endif
             await Hardware.MountPending();
             Audio.User=user;
-            SavePrefs();
+            if(wizard!=null){
+                bool languageSaved=PanelLanguage.Save(this);
+                bool accessSaved=wizard.SaveAccessibility();
+                if(languageSaved && accessSaved)SavePrefs();
+            }
             focus.Text=PanelLanguage.T("Linux masaüstü (")+Entry+")";
             return true;
         }
@@ -122,7 +180,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     System.Collections.Concurrent.BlockingCollection<string> queue;
     bool restarting,stopping,heard;
     Playback playback;
-    Button power,report;
+    Button power,report,setupWizard;
     void Speak(string message){Status(message);Announce.Say(message);}
     void Power(bool restart,bool exit){
         if(!ready || stopping || starting || storeRunning)return;
@@ -136,7 +194,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     Button supportProject;
     void Mode(bool active){
         controls.Enabled=true;
-        foreach(Control c in controls.Controls)c.Enabled=active || c==power || c==report || c==supportProject;
+        foreach(Control c in controls.Controls)c.Enabled=active || c==power || c==setupWizard || c==report || c==supportProject;
         power.Text=active?PanelLanguage.T("Linux’u &kapat"):PanelLanguage.T("Linux’u &başlat");
     }
     void WriteCommand(string key){
@@ -401,6 +459,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         report=Add("Durumu &oku",()=>{Speak(ready?PanelLanguage.T("Linux açık. ")+(keyboard.Active?PanelLanguage.T("Klavye Linux’ta."):PanelLanguage.T("Klavye Windows’ta."))+(heard?PanelLanguage.T(" Bu oturumda okuyucu sesi alındı."):PanelLanguage.T(" Henüz okuyucu sesi alınmadı.")):PanelLanguage.T("Linux masaüstü kapalı."));return Task.FromResult(true);});
         Add("Linux’u &yeniden başlat",()=>{Power(true,false);return Task.FromResult(true);});
         power=Add("Linux’u &kapat",()=>{if(ready)Power(false,false);else StartSession();return Task.FromResult(true);});
+        setupWizard=Add("İlk kurulum sihirbazını yeniden çalıştır",RunWizard);
         navigation.Group=1;
         Add("Okuyucuyu yeniden &başlat",()=>{WriteCommand("reader");Speak(PanelLanguage.T("Ekran okuyucu yeniden başlatılıyor."));return Task.FromResult(true);});
         navigation.Group=2;
@@ -525,7 +584,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                 CreateNoWindow=true,UseShellExecute=false});
         }catch(System.ComponentModel.Win32Exception){return null;}
     }
-    async void StartSession(){
+    async void StartSession(bool forceWizard=false){
         do {
             bool resume=restarting;
             generation++;starting=true;failed=false;heard=false;restarting=false;
@@ -539,7 +598,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                     ApplyLanguage();Mode(false);navigation.FocusCommand(power);
                     return;
                 }
-                if(!resume && !await Configure()){
+                if((!resume || pendingWizard!=null) && !await Configure(forceWizard)){
                     playback.Dispose();queue.Dispose();starting=false;
                     Hardware.PendingFolder=null;
                     Mode(false);navigation.FocusCommand(power);Speak(PanelLanguage.T("Başlatma iptal edildi. Linux kapalı."));return;

@@ -30,10 +30,12 @@ sealed partial class Wizard {
     readonly Button wifi=ActionButton(""), checkNetwork=ActionButton("");
     readonly Label networkHint=new Label(), accessHint=new Label();
     static string Local(string tr,string en){return PanelLanguage.English?en:tr;}
-    public void SaveAccessibility(){
+    public bool SaveAccessibility(){
         if(!FirstRun.Save(readerChoice.Checked,lensChoice.Checked,visionChoice.Checked)){
             MessageBox.Show(this,Local("Erişilebilirlik seçenekleri yalnızca bu oturum için geçerli.","Accessibility choices apply to this session only."));
+            return false;
         }
+        return true;
     }
     void FullRow(int index,Control control){
         var pane=pages[index];

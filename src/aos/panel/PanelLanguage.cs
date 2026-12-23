@@ -17,14 +17,17 @@ internal static class PanelLanguage {
         string saved=settings.Length>1?settings[1].Trim():"";
         KeyboardLayout=saved=="tr" || saved=="tr:f" || saved=="us"?saved:(English?"us":"tr");
     }
-    public static void Save(IWin32Window owner){
+    public static bool Save(IWin32Window owner){
         try {
             if(!PanelSettings.Write(pref,(English?"en":"tr")+Environment.NewLine+KeyboardLayout))throw new IOException();
         } catch(Exception){
             MessageBox.Show(owner,English?"The language and keyboard apply to this session only.":"Dil ve klavye düzeni yalnızca bu oturumda geçerli.");
+            return false;
         }
+        return true;
     }
     static readonly Dictionary<string,string> labels=new Dictionary<string,string>{
+        {"İlk kurulum sihirbazını yeniden çalıştır", "Run setup wizard again"},
         {"Windows Ollama bağlantısını aç", "Connect Windows Ollama"},
         {"Uygulama mağazası", "App store"},
         {"Tercihler okunamadı. Varsayılanlar kullanılacak.", "Cannot read preferences. Using defaults."},
