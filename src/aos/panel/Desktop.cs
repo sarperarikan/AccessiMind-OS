@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 class Desktop : Form {
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint m,uint k);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr w);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h,int mode);
@@ -177,6 +178,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     volatile bool failed;
     Task pump;
     Keyboard keyboard;
+    TouchRelay touch;
     System.Collections.Concurrent.BlockingCollection<string> queue;
     bool restarting,stopping,heard;
     Playback playback;
@@ -187,7 +189,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         var prompt=restart?PanelLanguage.T("Linux masaüstü yeniden başlatılsın mı?"):PanelLanguage.T("Linux masaüstü kapatılsın mı?");
         if(MessageBox.Show(this,prompt+PanelLanguage.T(" Kaydedilmemiş Linux çalışmaları kaybolabilir."),Text,MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         stopping=true;restarting=restart;closing=exit;
-        keyboard.Stop(false);controls.Enabled=false;
+        keyboard.WatchPointer(null);keyboard.Stop(false);controls.Enabled=false;
         Speak(restart?PanelLanguage.T("Linux yeniden başlatılıyor."):PanelLanguage.T("Linux kapatılıyor."));
         WriteCommand("stop");
     }
@@ -293,6 +295,12 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         if(log.TextLength>8000)log.Clear();
         log.AppendText(s+Environment.NewLine);
     }
+    static bool GuestDesktop(IntPtr w){
+        var title=new StringBuilder(256);
+        GetWindowText(w,title,256);
+        return (title.ToString().EndsWith("AccessiMind OS (AccessiMind-OS)",StringComparison.Ordinal)
+            || title.ToString()=="AccessiMind OS") && Keyboard.Guest(w);
+    }
     async void Toggle(bool button=false){
         if(transferring || storeRunning || keyboard.Active || !ready || failed || (busy && !button) || stopping || !Enabled)return;
         transferring=true;
@@ -302,20 +310,19 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
             if(EntryHeld() || token!=generation || !ready || stopping || storeRunning || !Enabled)return;
             var h=IntPtr.Zero;
             EnumWindows(delegate(IntPtr w,IntPtr a){
-                var title=new StringBuilder(256);
-                GetWindowText(w,title,256);
-                if((title.ToString().EndsWith("AccessiMind OS (AccessiMind-OS)",StringComparison.Ordinal) || title.ToString()=="AccessiMind OS") && Keyboard.Guest(w))h=w;
+                if(GuestDesktop(w))h=w;
                 return h==IntPtr.Zero;
             },IntPtr.Zero);
-            if(h==IntPtr.Zero){Speak(PanelLanguage.T("Linux penceresi bulunamadı. Klavye Windows’ta."));return;}
-            if(GetForegroundWindow()!=h){ShowWindowAsync(h,9);SetForegroundWindow(h);}
+            if(h==IntPtr.Zero){Speak(PanelLanguage.T("Linux penceresi bulunamadı. Klavye ve işaretçi Windows’ta."));return;}
+            if(GetForegroundWindow()!=h){if(IsIconic(h))ShowWindowAsync(h,9);SetForegroundWindow(h);}
             for(int i=0;i<24 && GetForegroundWindow()!=h;i++)await Task.Delay(25);
             if(token!=generation || !ready || stopping || storeRunning || !Enabled)return;
             if(EntryHeld() || !keyboard.Start(h)){
-                Speak(PanelLanguage.T("Klavye Windows’ta. Linux penceresini seçip ")+Entry+PanelLanguage.T(" tuşlarına tekrar basın."));return;
+                Speak(PanelLanguage.T("Klavye ve işaretçi Windows’ta. Linux penceresini seçip ")+Entry+PanelLanguage.T(" tuşlarına tekrar basın."));return;
             }
-            WriteCommand("capture");
-            Speak(PanelLanguage.T("Klavye Linux’ta. Dönüş ")+ExitChord+".");
+            WriteCommand(keyboard.DirectPointer?"capture-pointer":"capture");
+            touch.Update(Handle,keyboard.TouchCaptured);
+            Speak(PanelLanguage.T("Klavye ve işaretçi Linux’ta. Dönüş ")+ExitChord+".");
             await Task.Delay(1950);
             if(token==generation && ready && keyboard.Idle && !stopping && !storeRunning)WriteCommand("focus");
         }finally{transferring=false;}
@@ -323,6 +330,8 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     protected override void WndProc(ref Message m){
         if(m.Msg==0x312 && m.WParam.ToInt32()==1 && ready && hotkey &&
             ((uint)m.LParam.ToInt64() & 0xffff000f)==((entryKey<<16)|entryMods))Toggle();
+        if((m.Msg==0xff || m.Msg==0xfe) && keyboard!=null && keyboard.TouchCaptured)
+            touch.Receive(m.Msg,m.LParam);
         base.WndProc(ref m);
     }
     async Task<string> Run(string args,bool setup=false,bool session=false){
@@ -330,6 +339,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
             UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root,
             RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,
             StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+        bool automaticPointer=false;
         using(var p=Process.Start(si)){
             var errors=new StringBuilder();
             p.ErrorDataReceived+=(o,e)=>{if(e.Data!=null){if(errors.Length>4096)errors.Clear();errors.AppendLine(e.Data);}};
@@ -343,12 +353,24 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                         Status(PanelLanguage.English?"Reminder preference saved only on the Linux disk.":"Hatırlatma tercihi yalnızca Linux diskine kaydedildi.");
                     continue;
                 }
+                if(session && (line=="TOUCH_READY" || line=="TOUCH_OFF")){
+                    touch.Ready=line=="TOUCH_READY";
+                    touch.Update(Handle,keyboard.TouchCaptured);
+                    continue;
+                }
+                if(session && line=="POINTER_AUTO_READY"){automaticPointer=true;continue;}
+                if(session && line=="POINTER_READY"){keyboard.DirectPointer=true;continue;}
                 if(session && line.StartsWith("PCM ")){var frame=Convert.FromBase64String(line.Substring(4)); playback.Push(frame); if(!heard && Array.Exists(frame,v=>v!=0)){heard=true;Status(PanelLanguage.T("Okuyucudan ses sinyali alındı."));}continue;}
                 if(session && line.StartsWith("HARDWARE ")){OpenHardware(line);continue;}
                 if(session && line.StartsWith("STORE ")){ApproveStore(line);continue;}
                 if(line=="VOICE_ERROR"){Speak(PanelLanguage.T("Okuyucunun ses bağlantısı kesildi. Linux’u yeniden başlatın."));continue;}
                 if(setup && line.StartsWith("SCAN "))value=line.Substring(5);
                 else if(setup && line.StartsWith("LAUNCH "))value=line.Substring(7);
+                else if(line=="POINTER_ERROR"){
+                    keyboard.WatchPointer(null);
+                    keyboard.Stop(true);
+                    Speak(PanelLanguage.English?"Pointer transfer failed. Control returned to Windows.":"İşaretçi aktarılamadı. Denetim Windows’a döndü.");
+                }
                 else if(line=="KEY_ERROR"){keyboard.Stop(true);Status(PanelLanguage.T("Tuş iletilemedi."));}
                 else if(line.StartsWith("PROFILE "))Status(PanelLanguage.T("Linux profili ")+line.Split(' ')[1]+", "+line.Split(' ')[2]+PanelLanguage.T(" işlemci, ")+line.Split(' ')[3]+" MiB RAM.");
                 else if(setup)Status(PanelLanguage.T(line));
@@ -358,9 +380,10 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                         Status(PanelLanguage.English?"Linux keyboard layout could not be verified.":"Linux klavye düzeni doğrulanamadı.");
                     }
                     starting=false;ready=true;Mode(true);
+                    if(automaticPointer && keyboard.DirectPointer)keyboard.WatchPointer(GuestDesktop);
                     hotkey=RegisterHotKey(Handle,1,0x4000|entryMods,entryKey);
                     ShowWindowAsync(Handle,9);Activate();SetForegroundWindow(Handle);navigation.FocusCommand(report);
-                    Speak(PanelLanguage.T("Linux açık. Klavye Windows’ta. ")+(hotkey?PanelLanguage.T("Linux için ")+Entry+PanelLanguage.T(". Dönüş ")+ExitChord+".":PanelLanguage.T("Geçiş kısayolu kullanılıyor. Linux masaüstü düğmesini kullanın.")));
+                    Speak(PanelLanguage.T("Linux açık. Klavye ve işaretçi Windows’ta. ")+(hotkey?PanelLanguage.T("Linux için ")+Entry+PanelLanguage.T(". Dönüş ")+ExitChord+".":PanelLanguage.T("Geçiş kısayolu kullanılıyor. Linux masaüstü düğmesini kullanın.")));
                 }
             }
             await Task.Run(()=>p.WaitForExit());
@@ -448,15 +471,18 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         MinimumSize=new Size(390,340);
         StartPosition=FormStartPosition.CenterScreen;
         navigation=new Navigation(this,controls,log);
+        touch=new TouchRelay(WriteCommand,Speak);
         keyboard=new Keyboard(WriteCommand,activate=>{
+            touch.Update(IntPtr.Zero,false);
             generation++;
             if(activate){ShowWindowAsync(Handle,9);Activate();SetForegroundWindow(Handle);navigation.FocusCommand(report);}
-            Speak(PanelLanguage.T("Klavye Windows’ta. Linux için ")+Entry+".");
+            Speak(PanelLanguage.T("Klavye ve işaretçi Windows’ta. Linux için ")+Entry+".");
         });
+        keyboard.SuppressTouchMouse=touch.SuppressMouse;
         controls.Enabled=false;
         LoadPrefs();
         focus=Add("Linux masaüstü ("+Entry+")",()=>{Toggle(true);return Task.FromResult(true);});
-        report=Add("Durumu &oku",()=>{Speak(ready?PanelLanguage.T("Linux açık. ")+(keyboard.Active?PanelLanguage.T("Klavye Linux’ta."):PanelLanguage.T("Klavye Windows’ta."))+(heard?PanelLanguage.T(" Bu oturumda okuyucu sesi alındı."):PanelLanguage.T(" Henüz okuyucu sesi alınmadı.")):PanelLanguage.T("Linux masaüstü kapalı."));return Task.FromResult(true);});
+        report=Add("Durumu &oku",()=>{Speak(ready?PanelLanguage.T("Linux açık. ")+(keyboard.Active?PanelLanguage.T("Klavye ve işaretçi Linux’ta."):PanelLanguage.T("Klavye ve işaretçi Windows’ta."))+(heard?PanelLanguage.T(" Bu oturumda okuyucu sesi alındı."):PanelLanguage.T(" Henüz okuyucu sesi alınmadı.")):PanelLanguage.T("Linux masaüstü kapalı."));return Task.FromResult(true);});
         Add("Linux’u &yeniden başlat",()=>{Power(true,false);return Task.FromResult(true);});
         power=Add("Linux’u &kapat",()=>{if(ready)Power(false,false);else StartSession();return Task.FromResult(true);});
         setupWizard=Add("İlk kurulum sihirbazını yeniden çalıştır",RunWizard);
@@ -591,7 +617,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     async void StartSession(bool forceWizard=false){
         do {
             bool resume=restarting;
-            generation++;starting=true;failed=false;heard=false;restarting=false;
+            generation++;starting=true;keyboard.DirectPointer=false;failed=false;heard=false;restarting=false;
             queue=new System.Collections.Concurrent.BlockingCollection<string>(512);
             controls.Enabled=false;
             playback=new Playback(Status);
@@ -626,7 +652,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                 DisconnectOllama();
                 if(clipboardBridge!=null){clipboardBridge.Dispose();clipboardBridge=null;}
                 lastClipboardStatus=null;
-                generation++;stopping=true;keyboard.Stop(false);
+                generation++;stopping=true;touch.Ready=false;keyboard.WatchPointer(null);keyboard.Stop(false);
                 queue.CompleteAdding();if(pump!=null)await pump;
                 playback.Dispose();queue.Dispose();
                 if(hotkey)UnregisterHotKey(Handle,1);

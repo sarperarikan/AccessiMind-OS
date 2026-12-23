@@ -6,7 +6,7 @@
 from bisect import bisect_left
 from dataclasses import dataclass, replace
 from itertools import pairwise
-from math import dist, hypot, sqrt
+from math import dist, hypot, sqrt, radians, tan
 
 SAMPLE_COUNT = 16
 
@@ -86,6 +86,7 @@ class Stroke:
 		self.origin = {}
 		self.last = {}
 		self.maxTravel = 0.0
+		self.travelX = self.travelY = self.maxX = self.maxY = 0.0
 		self.maxContacts = 0
 		self.edgeTapBlocked = False
 
@@ -114,6 +115,13 @@ class Stroke:
 			if not current.keys() < self.origin.keys():
 				self.blocked = True
 			return None
+		if len(current) == 1 and self.last:
+			key = next(iter(current))
+			x, y = current[key]
+			self.travelX += abs(x - self.last[key][0])
+			self.travelY += abs(y - self.last[key][1])
+			self.maxX = max(self.maxX, abs(x - self.origin[key][0]))
+			self.maxY = max(self.maxY, abs(y - self.origin[key][1]))
 		self.last = current
 		self.maxTravel = max(self.maxTravel, *(dist(current[key], self.origin[key]) for key in current))
 		if len(current) == 1 and len(self.points) < 1024:
@@ -136,10 +144,28 @@ class Stroke:
 		if self.blocked or self.started is None or not self.last:
 			return None
 		fingers = len(self.origin)
+		if fingers == 1:
+			# Match Precision Touchpad speeds and slope. Y is already scaled by aspect.
+			duration = now - self.started
+			if duration <= .22 and hypot(self.travelX, self.travelY) <= .035:
+				return Sample({"fingers": 1, "gesture": "tap"})
+			key = next(iter(self.origin))
+			dx = self.last[key][0] - self.origin[key][0]
+			dy = self.last[key][1] - self.origin[key][1]
+			if abs(dx) >= abs(dy):
+				delta, travel, minimum, across = dx, self.travelX, .08, self.maxY
+				direction = "swiperight" if dx > 0 else "swipeleft"
+			else:
+				delta, travel, minimum, across = dy, self.travelY, .11 * aspect, self.maxX
+				direction = "swipedown" if dy > 0 else "swipeup"
+			drawing = signature(self.points)
+			if (duration <= .85 and abs(delta) >= max(minimum, travel * .7)
+					and across <= abs(delta) * tan(radians(40))):
+				return Sample({"fingers": 1, "gesture": direction}, drawing)
+			return Sample(drawing) if drawing else None
 		if now - self.started <= _TAP_DURATION and self.maxTravel <= _TAP_TRAVEL:
 			region = self._tapRegion(aspect) if fingers == self.maxContacts == 2 and not self.edgeTapBlocked else None
 			return Sample({"fingers": fingers, "gesture": "tap"}, tapRegion=region)
-		drawing = signature(self.points) if fingers == 1 else None
 		deltas = [
 			(self.last[key][0] - point[0], self.last[key][1] - point[1]) for key, point in self.origin.items()
 		]
@@ -147,21 +173,11 @@ class Stroke:
 		dy = sum(y for _, y in deltas) / fingers
 		axis = 0 if abs(dx) >= abs(dy) else 1
 		along, across = (dx, dy) if axis == 0 else (dy, dx)
-		straight = (
-			drawing is None
-			or all(
-				abs((dy * (x - self.points[0][0]) - dx * (y - self.points[0][1])) / hypot(dx, dy)) <= 0.045
-				for x, y in self.points
-			)
-			if along
-			else False
-		)
 		if (
 			abs(along) >= _SWIPE_DISTANCE
 			and abs(across) <= abs(along) * 0.8
-			and straight
 			and all(delta[axis] * along > 0 and abs(delta[axis]) >= 0.04 for delta in deltas)
 		):
 			directions = ("swipeleft", "swiperight") if axis == 0 else ("swipeup", "swipedown")
-			return Sample({"fingers": fingers, "gesture": directions[along > 0]}, drawing)
-		return Sample(drawing) if drawing else None
+			return Sample({"fingers": fingers, "gesture": directions[along > 0]})
+		return None

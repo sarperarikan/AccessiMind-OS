@@ -9,21 +9,17 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 </div>
 
-## AccessiMind OS 1.7.4 · Secure Boot Preview 2
+## AccessiMind OS 1.7.4 · TouchWiz
 
-Try the spoken USB menu with Secure Boot enabled. The Windows readiness check leaves disks unchanged. Physical dual boot remains unverified.
+Get the hybrid ISO for USB, the portable Windows ZIP or the Windows installer. The release includes a verified download and assembly tool. Windows setup needs the matching ZIP in the same folder.
 
-[Downloads and release notes](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-secureboot-preview.2)
+[OS downloads and instructions](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-touchwiz-preview)
 
-## AccessiMind Reader 1.1.4 · Source update
+## AccessiMind Reader 1.1.4 · TouchWiz
 
-Press Insert+N and choose Preferences → Settings. The duplicate settings entry is gone. Preferences also lets you edit speech dictionaries, change symbol pronunciation and assign input gestures.
+Open Preferences → Settings → TouchWiz or press Insert+Shift+Alt+J. Assign 15 gestures globally or per application. Help includes a five-section guide in English and Turkish.
 
-Use Insert+Alt+Space to browse objects. Hold Insert+Shift+Alt and use the arrow keys to select a TouchWiz Access rotor type and navigate. Keyboard controls were tested in English and Turkish. Physical touchpad support remains unverified.
-
-The Debian and standalone Linux builds use the same modules. The 1.1.1 downloads below predate these changes.
-
-[1.1.4 source and guide](src/reader-standalone/README.md)
+[Standalone Linux builds · DEB, RPM, Arch, tar.zst](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.4-touchwiz-preview) · [TouchWiz user guide](https://sarperarikan.github.io/AccessiMind-OS/TouchWiz-en.html)
 
 ## AccessiMind Reader 1.1.1
 

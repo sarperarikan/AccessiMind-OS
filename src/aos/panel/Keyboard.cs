@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-// Active only for an explicitly selected, foreground WSLg desktop.
+// Keyboard capture is explicit. Automatic pointer routing follows the foreground guest.
 sealed class Keyboard : IDisposable {
     delegate IntPtr Callback(int n, IntPtr msg, IntPtr data);
     [DllImport("user32.dll")] static extern IntPtr SetWindowsHookEx(int type,Callback cb,IntPtr mod,uint thread);
@@ -13,8 +13,183 @@ sealed class Keyboard : IDisposable {
     [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr h,int n,IntPtr msg,IntPtr data);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);
+    [StructLayout(LayoutKind.Sequential)]
+    struct Point { public int x,y; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Bounds {
+        public int left,top,right,bottom;
+        public bool Same(Bounds other){
+            return left==other.left && top==other.top && right==other.right && bottom==other.bottom;
+        }
+    }
+    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr w,out Bounds bounds);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr w,ref Point p);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out Point p);
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
+    [DllImport("user32.dll")] static extern bool GetClipCursor(out Bounds bounds);
+    [DllImport("user32.dll")] static extern bool ClipCursor(ref Bounds bounds);
+    [DllImport("user32.dll",EntryPoint="ClipCursor")] static extern bool ClearClip(IntPtr none);
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int metric);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr w);
+    Bounds previous,area;
+    Point original;
+    bool confined;
+    // The dedicated pointer bridge disables the native Xephyr mouse to avoid duplicate events.
+    public bool DirectPointer {get;set;}
+    public Func<bool> SuppressTouchMouse {get;set;}
+    public bool TouchCaptured {get{return Active && DirectPointer && confined && !pointerOnly &&
+        !lost && !exiting && GetForegroundWindow()==window;}}
+    IntPtr mouseHook;
+    readonly Callback mouseCallback;
+    int lastX,lastY,vertical,horizontal;
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point p);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr w,uint flags);
+    Func<IntPtr,bool> autoGuest;
+    IntPtr observed;
+    bool pointerOnly,blocked;
+    internal static bool PointerAllowed(IntPtr guest,IntPtr foreground,IntPtr target,bool blocked){
+        return guest!=IntPtr.Zero && !blocked && foreground==guest && target==guest;
+    }
+    bool OverGuest(Point p){
+        return PointerAllowed(window,GetForegroundWindow(),GetAncestor(WindowFromPoint(p),2),blocked)
+            && p.x>=area.left && p.x<area.right && p.y>=area.top && p.y<area.bottom;
+    }
+    public void WatchPointer(Func<IntPtr,bool> guest){
+        EndPointerOnly();
+        autoGuest=guest;observed=IntPtr.Zero;blocked=false;
+        if(!Active){
+            if(guest!=null)timer.Start();else timer.Stop();
+        }
+    }
+    void EndPointerOnly(){
+        if(!pointerOnly)return;
+        pointerOnly=false;
+        UnhookWindowsHookEx(mouseHook);mouseHook=IntPtr.Zero;
+        send("pointer-off");
+    }
+    void FollowPointer(){
+        var current=GetForegroundWindow();
+        if(current!=observed){
+            EndPointerOnly();
+            observed=current;
+            blocked=current==IntPtr.Zero || !autoGuest(current);
+            if(!blocked)window=current;
+        }
+        if(blocked || current==IntPtr.Zero)return;
+        // Read the client bounds at physical DPI without confining or moving the host cursor.
+        var context=SetThreadDpiAwarenessContext(new IntPtr(-4));
+        try{
+            Point p;
+            var origin=new Point();
+            Bounds bounds;
+            if(IsIconic(window) || !GetClientRect(window,out bounds) || !ClientToScreen(window,ref origin)
+               || !GetCursorPos(out p)){EndPointerOnly();return;}
+            bounds.left+=origin.x;bounds.right+=origin.x;
+            bounds.top+=origin.y;bounds.bottom+=origin.y;
+            if(!bounds.Same(area))lastX=lastY=int.MinValue;
+            area=bounds;
+            if(!OverGuest(p)){EndPointerOnly();return;}
+            if(!pointerOnly){
+                mouseHook=SetWindowsHookEx(14,mouseCallback,GetModuleHandle(null),0);
+                if(mouseHook==IntPtr.Zero){blocked=true;return;}
+                lastX=lastY=int.MinValue;vertical=horizontal=0;
+                pointerOnly=true;send("pointer-only");
+            }
+            Position(p);
+        }finally{if(context!=IntPtr.Zero)SetThreadDpiAwarenessContext(context);}
+    }
+    Point anchor,guestPosition;
+    // Keep Windows stationary. A suppressed move is relative to the unchanged host cursor.
+    internal static int Advance(int position,int incoming,int origin,int min,int limit){
+        return Math.Max(min,Math.Min(limit-1,position+incoming-origin));
+    }
+    void MoveGuest(IntPtr data){
+        guestPosition.x=Advance(guestPosition.x,Marshal.ReadInt32(data),anchor.x,area.left,area.right);
+        guestPosition.y=Advance(guestPosition.y,Marshal.ReadInt32(data,4),anchor.y,area.top,area.bottom);
+    }
+    void Position(Point p){
+        if(lastX==p.x && lastY==p.y)return;
+        if(p.x<area.left || p.x>=area.right || p.y<area.top || p.y>=area.bottom)return;
+        lastX=p.x;lastY=p.y;
+        send("p "+(p.x-area.left)+" "+(p.y-area.top)+" "+(area.right-area.left)+" "+(area.bottom-area.top));
+    }
+    void Wheel(int delta,ref int remainder,int positive,int negative){
+        remainder+=delta;
+        int steps=Math.Min(20,Math.Abs(remainder)/120);
+        int button=remainder>0?positive:negative;
+        remainder%=120;
+        for(int i=0;i<steps;i++){send("m "+button+" 1");send("m "+button+" 0");}
+    }
+    IntPtr Mouse(int n,IntPtr message,IntPtr data){
+        int m=message.ToInt32();
+        bool exclusive=Active && DirectPointer && confined && !pointerOnly && !lost;
+        if(n>=0 && (exclusive || (pointerOnly && m!=0x200)) && GetForegroundWindow()==window){
+            if(exclusive && exiting)return new IntPtr(1);
+            // Always release a button that may have been pressed before the gesture.
+            if(exclusive && SuppressTouchMouse!=null && SuppressTouchMouse() &&
+               m!=0x202 && m!=0x205 && m!=0x208 && m!=0x20c)return new IntPtr(1);
+            if(exclusive && m==0x200){
+                MoveGuest(data);
+                return new IntPtr(1);
+            }
+            if(pointerOnly){
+                var p=new Point{x=Marshal.ReadInt32(data),y=Marshal.ReadInt32(data,4)};
+                var context=SetThreadDpiAwarenessContext(new IntPtr(-4));
+                try{
+                    if(!OverGuest(p)){
+                        // A drag may be released outside the guest between timer samples.
+                        EndPointerOnly();
+                        return CallNextHookEx(mouseHook,n,message,data);
+                    }
+                    Position(p);
+                }finally{if(context!=IntPtr.Zero)SetThreadDpiAwarenessContext(context);}
+            }else Position(guestPosition);
+            int value=Marshal.ReadInt16(data,10);
+            switch(m){
+                case 0x201:case 0x202:send("m 1 "+(m==0x201?"1":"0"));break;
+                case 0x204:case 0x205:send("m 3 "+(m==0x204?"1":"0"));break;
+                case 0x207:case 0x208:send("m 2 "+(m==0x207?"1":"0"));break;
+                case 0x20b:case 0x20c:send("m "+(value==1?"8":"9")+" "+(m==0x20b?"1":"0"));break;
+                case 0x20a:Wheel(value,ref vertical,4,5);break;
+                case 0x20e:Wheel(value,ref horizontal,7,6);break;
+            }
+            if(exclusive || pointerOnly)return new IntPtr(1);
+        }
+        return CallNextHookEx(mouseHook,n,message,data);
+    }
+    bool Pointer(bool enter,bool restore){
+        var context=SetThreadDpiAwarenessContext(new IntPtr(-4));
+        try{
+            Bounds current;
+            if(!enter){
+                if(confined && GetClipCursor(out current) && area.Same(current)){
+                    ClearClip(IntPtr.Zero);
+                    if(restore)SetCursorPos(original.x,original.y);
+                }
+                confined=false;
+                return true;
+            }
+            var origin=new Point();
+            if(IsIconic(window) || !GetClientRect(window,out area) || !ClientToScreen(window,ref origin)
+               || !GetClipCursor(out previous) || !GetCursorPos(out original))return false;
+            // Leave another application's existing pointer restriction intact.
+            if(previous.left!=GetSystemMetrics(76) || previous.top!=GetSystemMetrics(77)
+                || previous.right-previous.left!=GetSystemMetrics(78)
+                || previous.bottom-previous.top!=GetSystemMetrics(79))return false;
+            area.left=Math.Max(origin.x,previous.left); area.top=Math.Max(origin.y,previous.top);
+            area.right=Math.Min(origin.x+area.right,previous.right);
+            area.bottom=Math.Min(origin.y+area.bottom,previous.bottom);
+            if(area.right-area.left<100 || area.bottom-area.top<100 || GetForegroundWindow()!=window)return false;
+            if(!ClipCursor(ref area))return false;
+            confined=true;
+            anchor=new Point{x=(area.left+area.right)/2,y=(area.top+area.bottom)/2};
+            guestPosition=anchor;
+            return SetCursorPos(anchor.x,anchor.y);
+        }finally{if(context!=IntPtr.Zero)SetThreadDpiAwarenessContext(context);}
+    }
     readonly Callback callback;
-    readonly Timer timer=new Timer{Interval=40};
+    readonly Timer timer=new Timer{Interval=16};
     readonly Action<string> send;
     readonly Action<bool> leave;
     readonly HashSet<int> held=new HashSet<int>();
@@ -36,10 +211,12 @@ sealed class Keyboard : IDisposable {
     int ticks;
     public bool Active {get{return hook!=IntPtr.Zero;}}
     public Keyboard(Action<string> writer,Action<bool> release){
-        changed=(handle,ev,hwnd,obj,child,thread,time)=>{if(handle==listener && Active && hwnd!=window)lost=true;};callback=Key;send=writer;leave=release;
+        changed=(handle,ev,hwnd,obj,child,thread,time)=>{if(handle==listener && Active && hwnd!=window)lost=true;};callback=Key;mouseCallback=Mouse;send=writer;leave=release;
         timer.Tick+=(s,e)=>{
+            if(!Active){if(autoGuest!=null)FollowPointer();return;}
             if(lost || GetForegroundWindow()!=window)Stop(false);
-            else if(exiting && (held.Count==0 || ++ticks>=30))Stop(true);
+            else if(exiting && (held.Count==0 || ++ticks>=75))Stop(true);
+            else if(DirectPointer && !exiting)Position(guestPosition);
         };
     }
     public static bool Guest(IntPtr w){
@@ -50,17 +227,33 @@ sealed class Keyboard : IDisposable {
     }
     public bool Start(IntPtr w){
         if(Active || !Guest(w) || GetForegroundWindow()!=w)return false;
+        // Promote in place so Xephyr doesn't resume native input between modes.
+        if(pointerOnly && window!=w)EndPointerOnly();
+        observed=IntPtr.Zero;
         window=w;lost=false;exiting=false;ticks=0;
         hook=SetWindowsHookEx(13,callback,GetModuleHandle(null),0);
         if(!Active)return false;
+        if(!Pointer(true,false) || GetForegroundWindow()!=window){
+            Pointer(false,true);UnhookWindowsHookEx(hook);hook=IntPtr.Zero;EndPointerOnly();return false;
+        }
+        lastX=lastY=int.MinValue;vertical=horizontal=0;
+        if(pointerOnly)pointerOnly=false;
+        else if(DirectPointer){
+            mouseHook=SetWindowsHookEx(14,mouseCallback,GetModuleHandle(null),0);
+            if(mouseHook==IntPtr.Zero){
+                Pointer(false,true);UnhookWindowsHookEx(hook);hook=IntPtr.Zero;return false;
+            }
+        }
         listener=SetWinEventHook(3,3,IntPtr.Zero,changed,0,0,0);timer.Start();return true;
     }
     public void Stop(bool activate){
-        if(!Active)return;
-        timer.Stop();if(listener!=IntPtr.Zero){UnhookWinEvent(listener);listener=IntPtr.Zero;}UnhookWindowsHookEx(hook);hook=IntPtr.Zero;
-        held.Clear();send("release");leave(activate);
+        if(!Active){EndPointerOnly();return;}
+        observed=window;blocked=true;
+        if(mouseHook!=IntPtr.Zero){UnhookWindowsHookEx(mouseHook);mouseHook=IntPtr.Zero;}
+        if(autoGuest==null)timer.Stop();if(listener!=IntPtr.Zero){UnhookWinEvent(listener);listener=IntPtr.Zero;}UnhookWindowsHookEx(hook);hook=IntPtr.Zero;
+        Pointer(false,activate);held.Clear();send("release");leave(activate);
     }
-    public void Dispose(){Stop(false);timer.Dispose();}
+    public void Dispose(){WatchPointer(null);Stop(false);timer.Dispose();}
     public static int Code(int vk,int scan,bool ext){
         switch(vk){
             case 0x5b:return 133; case 0x5c:return 134; case 0x5d:return 135;

@@ -118,7 +118,7 @@ def run(args):
         host = dict(os.environ, DISPLAY=":0", NO_AT_BRIDGE="1")
         host.pop("XAUTHORITY")
         server = launch("Xephyr", DISPLAY, "-no-host-grab", "-title", "AccessiMind OS",
-                        "-screen", f"{args.width}x{args.height}", "-resizeable",
+                        "-screen", f"{args.width}x{args.height}", "-resizeable", "-fullscreen",
                         "-nolisten", "tcp", "-noreset", "-auth", str(AUTH), env=host)
         for _ in range(120):
             wait(.15)
@@ -131,6 +131,9 @@ def run(args):
         # Only the panel's explicit XTEST path may deliver keystrokes.
         if not call("xinput", "disable", "Xephyr virtual keyboard"):
             sys.exit(t("Klavye yalıtımı kurulamadı.", "Keyboard isolation failed."))
+        # Keep normal WSLg pointing available until the panel takes over.
+        if not call("xinput", "enable", "Xephyr virtual mouse"):
+            sys.exit(t("İşaretçi etkinleştirilemedi.", "Pointer could not be enabled."))
         layout = os.environ.get("AM_KEYBOARD", "us" if english else "tr")
         keymap, variant = {"tr": ("tr", ""), "tr:f": ("tr", "f"), "us": ("us", "")}[layout]
         if not call("setxkbmap", "-layout", keymap, "-variant", variant):

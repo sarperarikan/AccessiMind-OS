@@ -37,9 +37,18 @@ case $mode in
  portable) files=("packages/portable/$name.tar.zst");;
 esac
 file=${files[0]}
+if [[ ! -f "$file" ]]; then
+ case $mode in
+  deb) files=(accessimind-reader-preview_1.1.4-1_amd64.deb);;
+  rpm|suse) files=(accessimind-reader-preview-1.1.4-1.x86_64.rpm);;
+  arch) files=(accessimind-reader-preview-1.1.4-1-x86_64.pkg.tar.zst);;
+  portable) files=("$name.tar.zst");;
+ esac
+ file=${files[0]}
+fi
 [[ ${#files[@]} == 1 && -f $file ]] || die 'Check package directory' 'Paket dizinini kontrol edin'
 echo "$file"
-hash=$(awk -v p="$file" '$2==p {print $1}' SHA256SUMS)
+hash=$(awk -v p="$file" '$2==p || $2=="packages/deb/"p || $2=="packages/rpm/"p || $2=="packages/arch/"p || $2=="packages/portable/"p {print $1}' SHA256SUMS)
 [[ $hash =~ ^[0-9a-f]{64}$ ]] || die 'Missing checksum' 'Dosya özeti bulunamadı'
 printf '%s  %s\n' "$hash" "$file" | sha256sum -c -
 if [[ $mode != portable ]]; then

@@ -13,8 +13,7 @@ app=$(cat "$a/app")
 [[ $app =~ ^/nix/store/[a-z0-9]+-linda-[0-9.]+$ ]]
 chmod u+w "$d$app/share/linda/globalPlugins"
 install -m644 globalPlugins/*.py "$a/accessimind_panels.py" "$d$app/share/linda/globalPlugins/"
-install -d "$d$app/share/linda/globalPlugins/touchwizAccess"
-install -m644 globalPlugins/touchwizAccess/*.py "$d$app/share/linda/globalPlugins/touchwizAccess/"
+python3 -B core/integrate.py "$d$app/share/linda"
 chmod a-w "$d$app/share/linda/globalPlugins"
 install -m644 "$a/app" "$a/pulse" build/{autostart.py,default-*.ini} "$d/"
 install -m755 build/start "$d/"

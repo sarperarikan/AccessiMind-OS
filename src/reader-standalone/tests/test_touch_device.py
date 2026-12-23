@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("touch_device",
-    Path(__file__).resolve().parents[1] / "globalPlugins/touchwizAccess/device.py")
+    Path(__file__).resolve().parents[1] / "core/touchwiz/device.py")
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
 

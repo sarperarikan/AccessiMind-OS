@@ -12,7 +12,7 @@ class TouchRecognizerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         isolated = ModuleType("_reader_test_touchwiz")
-        isolated.__path__ = [str(Path(__file__).resolve().parents[1] / "globalPlugins/touchwizAccess")]
+        isolated.__path__ = [str(Path(__file__).resolve().parents[1] / "core/touchwiz")]
         with patch.dict(sys.modules, {isolated.__name__: isolated}):
             cls.device = import_module(".device", isolated.__name__)
             cls.Recognizer = import_module(".recognizer", isolated.__name__).Recognizer
@@ -80,3 +80,46 @@ class TouchRecognizerTests(unittest.TestCase):
         self.assertIsNone(self.frame())
         self.assertIsNone(self.tap(1))
         self.assertEqual(self.tap(1), "activate")
+
+    def test_precision_swipe_thresholds(self):
+        for dx, dy, expected in ((.078, 0, None), (0, .10, None), (.09, 0, "next"), (0, -.12, "backTab")):
+            self.frame((.4, .5))
+            self.frame((.4 + dx, .5 + dy))
+            self.assertEqual(self.frame(), expected)
+        self.frame((.2, .5))
+        self.t += .86
+        self.frame((.5, .5))
+        self.assertIsNone(self.frame())
+        self.frame((.2, .5))
+        self.frame((.5, .5))
+        self.frame((.35, .5))
+        self.assertIsNone(self.frame())
+
+    def test_precision_rotor_and_pinch(self):
+        self.frame((.25, .5), (.55, .5))
+        self.frame((.25, .5), (.51, .65))
+        self.assertEqual(self.frame(), "nextType")
+        self.frame((.25, .5), (.55, .5))
+        self.frame((.25, .5), (.32, .57))
+        self.assertIsNone(self.frame())
+        self.frame((.25, .5), (.55, .5))
+        self.frame((.25, .5), (.55, .4))
+        self.frame((.25, .5), (.55, .72))
+        self.assertIsNone(self.frame())
+
+    def test_rotor_rejects_changed_finger_id(self):
+        self.frame((.25, .5), (.55, .5))
+        points = (self.device.Contact(0, .25, .5), self.device.Contact(2, .55, .8))
+        self.t += .04
+        frame = self.device.Frame(2, 2, None, True, False, 5, points, self.t)
+        self.rec.feed(frame, 1., self.t)
+        self.assertIsNone(self.frame())
+
+    def test_double_tap_timing(self):
+        self.tap(1)
+        self.t += .30
+        self.assertEqual(self.tap(1), "activate")
+        self.frame((.5, .5))
+        self.t += .20
+        self.frame()
+        self.assertIsNone(self.tap(1))

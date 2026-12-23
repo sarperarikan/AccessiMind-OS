@@ -1,6 +1,8 @@
 # AccessiMind Reader 1.1.4 · Bağımsız Linux ön sürümü
 
-Bu kaynak sürümüdür. Önce [derleme kılavuzunu](BUILD.md) izleyin. Kurulum komutlarını derlemenin sonunda yazdırılan dizinde çalıştırın.
+[Bağımsız Linux derlemeleri](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.4-touchwiz-preview)
+
+Paketinizi, install.sh ve SHA256SUMS dosyalarını aynı sürümden indirin. Üçünü aynı klasöre koyup orada `bash install.sh --dry-run` çalıştırın. tar.zst için `bash install.sh --portable --dry-run` kullanın. Kurulum için `--dry-run` seçeneğini kaldırın.
 
 [English](README.md) · [Kısayollar](shortcuts.md) · [Kullanım](docs/usage-tr.md) · [Kaynak derleme](BUILD.md)
 
@@ -56,6 +58,10 @@ Insert+Shift+Alt+I ile Girdi Hareketleri’ni açın. Ctrl+F ile komutu bulun, a
 
 ## TouchWiz Access
 
-Araçlar menüsünde TouchWiz Access’i seçin veya Insert+Shift+Alt+W tuşlarına basın. Bildirim alanı Insert+Shift+Alt+T olarak kalır. Dokunmatik yüzey varsayılan olarak kapalıdır. Etkin yerel oturumda okunabilen çoklu dokunma destekli bir Linux yüzeyi gerekir. Sistem hareketleri de etkin kalır. WSL’de ham temaslar aktarılmıyorsa klavyeyi kullanın.
+Araçlar menüsünde TouchWiz Access’i seçin veya Insert+Shift+Alt+W tuşlarına basın. Bildirim alanı Insert+Shift+Alt+T olarak kalır. TouchWiz okuyucuda yerleşiktir. İşaretçi takibi ve desteklenen dokunmatik yüzey komutları varsayılan olarak açıktır. Bu kısayol yalnızca dokunmatik yüzey komutlarını açıp kapatır.
+
+Yardım menüsünde TouchWiz kullanım kılavuzunu seçin. Ayarlar için Tercihler > Ayarlar > TouchWiz yolunu izleyin veya Insert+Shift+Alt+J tuşlarına basın. Profil, hareket ve eylem seçin. Tamam ile kaydedin. Uygulama ayarı genel ayardan önce gelir. Varsayılanı kullan seçeneği atamayı kaldırır.
+
+Windows panelinde Alt+Shift+G ile Linux’a geçin. Uyumlu Precision Touchpad üzerindeki parmak temasları yalnızca bu sırada aktarılır. Windows NVDA TouchWiz hareketleri etkinse önce Windows’ta bunları kapatın. Windows+Shift+G denetimi geri verir. Fiziksel Linux’ta etkin yerel oturum ve okunabilen çoklu dokunmatik yüzey gerekir. Sistem hareketleri etkin kalabilir. İki parmakla üst veya alt kenara iki kez dokunmak belgenin başına veya sonuna gider. Dört parmakla aşağı kaydırmak Çalıştır’ı açar.
 
 Insert+Shift+Alt ile aşağı ve yukarı ok rotor türünü değiştirir. Sağ ve sol okla türe göre gezinin, Enter ile etkinleştirin. Fiziksel yüzeyde iki parmağı çevirerek tür seçin. Bir parmakla sağa veya sola kaydırın ve iki kez dokunarak etkinleştirin. Yukarı ve aşağı kaydırma önceki ve sonraki alana geçer. Üç parmakla yatay kaydırma pencereyi değiştirir. Üç parmakla çift dokunma kopyalar, üç kez dokunma yapıştırır. Dört parmakla tek dokunma kuruluysa OpenDive’ı açar. Windows yapay zekâ hizmetleri, hesaplar ve özel hareket profilleri aktarılmaz.

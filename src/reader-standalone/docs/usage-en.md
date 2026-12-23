@@ -68,6 +68,10 @@ Insert+Shift+Alt+I opens Input Gestures. Find a command with Ctrl+F and select i
 
 ## TouchWiz Access
 
-Select TouchWiz Access in Tools or press Insert+Shift+Alt+W. Insert+Shift+Alt+T stays assigned to the notification area. Touch input starts off. It requires a readable multitouch pad in an active local Linux session. Native system gestures remain enabled. Use the keyboard if WSL does not expose raw contacts.
+Select TouchWiz Access in Tools or press Insert+Shift+Alt+W. Insert+Shift+Alt+T stays assigned to the notification area. TouchWiz is built into the reader. Pointer tracking and supported touchpad commands start enabled by default. The W shortcut toggles touchpad commands independently of pointer tracking.
+
+Select TouchWiz user guide in Help. Open Preferences > Settings > TouchWiz or press Insert+Shift+Alt+J. Choose a profile, gesture and action. Press OK to save. Application assignments override the global profile. Use default removes an assignment.
+
+In the Windows panel, press Alt+Shift+G to transfer control to Linux. Supported Precision Touchpad contacts are forwarded only during capture. Turn off Windows NVDA TouchWiz navigation first if active. Windows+Shift+G returns control. Native Linux needs a readable multitouch pad on the active local seat. System gestures can remain active. Double-tap the top or bottom edge with two fingers for document start or end. Swipe down with four fingers to open Run.
 
 Hold Insert+Shift+Alt and use Down or Up to select a rotor type, Right or Left to move by type and Enter to activate. On a touchpad, rotate two fingers to select a type, swipe right or left with one finger to navigate and double-tap to activate. Swipe up or down to move between fields. Swipe horizontally with three fingers to switch windows. Double-tap with three fingers to copy and triple-tap to paste. A four-finger tap opens OpenDive when installed. Windows AI services, accounts and personal gesture profiles are not imported.

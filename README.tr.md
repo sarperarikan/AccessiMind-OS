@@ -9,21 +9,17 @@
 
 </div>
 
-## AccessiMind OS 1.7.4 · Secure Boot ön sürümü 2
+## AccessiMind OS 1.7.4 · TouchWiz
 
-Secure Boot açıkken sesli USB menüsünü deneyin. Windows hazırlık aracı diski değiştirmez. Fiziksel çift önyükleme henüz doğrulanmadı.
+USB için hibrit ISO’yu, taşınabilir Windows ZIP dosyasını veya Windows kurulum programını indirin. Sürümde parçaları indirip doğrulayan ve birleştiren araç bulunuyor. Windows kurulumu için aynı sürümün ZIP dosyasını kurulum programıyla aynı klasörde tutun.
 
-[Dosyalar ve sürüm notları](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-secureboot-preview.2)
+[İşletim sistemi indirmeleri ve yönergeler](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-touchwiz-preview)
 
-## AccessiMind Okuyucu 1.1.4 · Kaynak kodu
+## AccessiMind Okuyucu 1.1.4 · TouchWiz
 
-Insert+N ile Tercihler → Ayarlar yolunu açın. Ana menüdeki ikinci ayarlar bağlantısı kaldırıldı. Tercihler altında konuşma sözlüklerini, noktalama işaretlerinin okunuşunu ve girdi hareketlerini düzenleyebilirsiniz.
+Tercihler → Ayarlar → TouchWiz yolunu izleyin veya Insert+Shift+Alt+J tuşlarına basın. 15 hareketi tüm uygulamalar veya tek bir uygulama için ayarlayın. Yardım menüsündeki beş bölümlük kılavuz Türkçe ve İngilizce sunuluyor.
 
-Insert+Alt+Boşluk ile nesneleri tarayın. TouchWiz Access rotorunda Insert+Shift+Alt ve ok tuşlarıyla öğe türünü seçip gezinin. Klavye denetimleri Türkçe ve İngilizce sınandı. Fiziksel dokunmatik yüzey desteği henüz doğrulanmadı.
-
-Debian ve bağımsız Linux okuyucusu aynı modülleri kullanıyor. Aşağıdaki 1.1.1 indirmeleri bu değişiklikleri içermiyor.
-
-[1.1.4 kaynakları ve kılavuz](src/reader-standalone/README.tr.md)
+[Bağımsız Linux derlemeleri · DEB, RPM, Arch, tar.zst](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.4-touchwiz-preview) · [TouchWiz kullanım kılavuzu](https://sarperarikan.github.io/AccessiMind-OS/TouchWiz-tr.html)
 
 ## AccessiMind Okuyucu 1.1.1
 

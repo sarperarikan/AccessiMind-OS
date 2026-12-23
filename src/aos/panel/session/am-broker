@@ -136,10 +136,11 @@ sel.register(desktop.stdout, selectors.EVENT_READ)
 x = c.CDLL('libX11.so.6')
 xt = c.CDLL('libXtst.so.6')
 x.XOpenDisplay.restype = c.c_void_p
-captured = False
+captured = direct = False
+buttons = set()
 held = set()
 display = None
-def emit(k, down):
+def connection():
     global display
     if not display:
         pointer = x.XOpenDisplay(None)
@@ -147,12 +148,97 @@ def emit(k, down):
             print('KEY_ERROR')
             return
         display = c.c_void_p(pointer)
+    return display
+
+def pointer_event(line):
+    parts = line.split()
+    if not all(v.isdecimal() and len(v)<=6 for v in parts[1:]):
+        return
+    d = connection()
+    if not d:
+        return
+    if parts[0] == "p" and len(parts) == 5:
+        px, py, width, height = map(int,parts[1:])
+        if px >= width or py >= height:
+            return
+        sx = x.XDisplayWidth(d,0)
+        sy = x.XDisplayHeight(d,0)
+        xt.XTestFakeMotionEvent(d,0,px*sx//width,py*sy//height,0)
+    elif parts[0] == "m" and len(parts) == 3:
+        button, down = map(int,parts[1:])
+        if not 1 <= button <= 9 or down not in (0,1):
+            return
+        xt.XTestFakeButtonEvent(d, button, down, 0)
+        (buttons.add if down else buttons.discard)(button)
+    x.XFlush(d)
+
+def emit(k, down):
+    if not connection():
+        return
     xt.XTestFakeKeyEvent(display,k,int(down),0)
     x.XFlush(display)
     (held.add if down else held.discard)(k)
 
+def set_mouse(enabled):
+    try:
+        sp.run(["xinput", "enable" if enabled else "disable", "Xephyr virtual mouse"],
+               check=True, timeout=2, stdout=sp.DEVNULL)
+        return True
+    except (OSError, sp.SubprocessError):
+        return False
+
+class TouchRelay:
+    """Only the enabled local Reader owns this datagram endpoint."""
+    def __init__(self, path):
+        self.path = str(path)
+        self.channel = None
+        self.next_check = 0
+
+    def poll(self):
+        now = time.monotonic()
+        if now < self.next_check:
+            return
+        self.next_check = now + .25
+        try:
+            if self.channel and os.stat(self.path).st_ino == self.inode:
+                return
+            self.close()
+            self.inode = os.stat(self.path).st_ino
+            channel = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+            try:
+                channel.setblocking(False)
+                channel.connect(self.path)
+            except OSError:
+                channel.close()
+                return
+            self.channel = channel
+            print('TOUCH_READY')
+        except OSError:
+            self.close()
+
+    def close(self):
+        if self.channel:
+            self.channel.close()
+            self.channel = None
+            print('TOUCH_OFF')
+
+    def send(self, frame):
+        if not self.channel or len(frame)>1024:
+            return
+        try:
+            self.channel.send(frame.encode('ascii'))
+        except BlockingIOError:
+            pass  # Sequence gaps cancel partial gestures in the Reader.
+        except OSError:
+            self.close()
+
+touch = TouchRelay(Path.home()/'.cache/accessimind-os/touchwiz.sock')
+
 def release():
+    touch.send('{"cancel":true}')
     if desktop.poll() is None:
+        for button in list(buttons):
+            pointer_event(f"m {button} 0")
         for key in list(held):
             emit(key,False)
 
@@ -161,6 +247,7 @@ try:
     while desktop.poll() is None:
         events = [key.fileobj for key,_ in sel.select(.3)]
         hardware.poll(events)
+        touch.poll()
         if store.listener in events:
             peer = store.accept()
             if peer:
@@ -179,6 +266,8 @@ try:
                     props=sp.check_output(['xinput','list-props','Xephyr virtual keyboard'],env=dict(os.environ,LC_ALL='C'))
                     if not any(b'Device Enabled' in row and row.rstrip().endswith(b'0') for row in props.splitlines()):
                         sys.exit('Klavye yalıtımı doğrulanamadı.')
+                    print("POINTER_AUTO_READY")
+                    print("POINTER_READY")
                 print(msg.decode().strip())
             else:
                 sel.unregister(desktop.stdout)
@@ -190,10 +279,31 @@ try:
         *lines,buf = (buf + data).split(b'\n')
         for raw in lines:
             line = raw.decode('ascii').strip()
-            if line == 'capture':
-                captured = True
+            # 'direct' owns pointer input. Only 'captured' permits keyboard input.
+            if line in ('pointer-only', 'capture-pointer'):
+                if line == 'pointer-only' and captured:
+                    continue
+                direct = direct or set_mouse(False)
+                if not direct:
+                    print('POINTER_ERROR')
+                elif line == 'capture-pointer':
+                    captured = True
+            elif line == 'capture':
+                # Legacy panel: the native WSLg pointer remains active.
+                if direct:
+                    release()
+                    direct = False
+                captured = set_mouse(True)
+                if not captured:
+                    print('POINTER_ERROR')
+            elif line.startswith('touch '):
+                if captured and direct:
+                    touch.send(line[6:])
+            elif line.startswith(('p ', 'm ')):
+                if direct:
+                    pointer_event(line)
             elif line == 'stop':
-                captured = False
+                captured = direct = False
                 release()
                 sp.run(['/usr/local/bin/am-stop'])
             elif line.startswith('hardware-result '):
@@ -207,9 +317,15 @@ try:
             elif line == 'reader':
                 env2 = dict(os.environ,XDG_RUNTIME_DIR=os.path.expanduser('~/.cache/accessimind-os'))
                 sp.run(['/usr/bin/accessimind-session','--replace'],env=env2)
-            elif line == 'release':
+            elif line in ('release', 'pointer-off'):
+                if line == 'pointer-off' and (captured or not direct):
+                    continue
                 captured = False
                 release()
+                if direct:
+                    direct = False
+                    if not set_mouse(True):
+                        print('POINTER_ERROR')
             elif line[:1] in ('d','u') and line[1:].isdigit() and 8 <= int(line[1:]) <= 255:
                 if captured:
                     emit(int(line[1:]),line[0]=='d')
@@ -219,6 +335,7 @@ finally:
     hardware.close()
     store.close()
     release()
+    touch.close()
     for child in (desktop,voice,pulse):
         if child.poll() is None:
             child.terminate()

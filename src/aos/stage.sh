@@ -90,8 +90,10 @@ bash "$src/store/setup.sh" "$R"
 readerModules="$src/../reader-standalone"
 (cd "$readerModules" && sha256sum --strict -c BUILD-SHA256SUMS)
 install -m644 "$readerModules"/globalPlugins/am_*.py "$R$app/share/linda/globalPlugins/"
-install -d "$R$app/share/linda/globalPlugins/touchwizAccess"
-install -m644 "$readerModules"/globalPlugins/touchwizAccess/*.py "$R$app/share/linda/globalPlugins/touchwizAccess/"
+python3 -B "$readerModules/core/integrate.py" "$R$app/share/linda"
+if [[ "$2" = native ]];then
+    install -Dm644 "$readerModules/71-accessimind-touchpad.rules" "$R/usr/lib/udev/rules.d/71-accessimind-touchpad.rules"
+fi
 install -d "$R/usr/share/doc/accessimind-reader"
 install -m644 "$readerModules"/docs/usage-*.md "$R/usr/share/doc/accessimind-reader/"
 
