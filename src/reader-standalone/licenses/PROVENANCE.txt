@@ -1,0 +1,24 @@
+AccessiMind OS • AccessiMind Reader
+Build changes dated 2026-12-22
+
+Reader source: https://github.com/getlinda/linda
+Pinned Git commit: 871900ff363f213b4f618c72d37e3df3bbfb79e9
+Nixpkgs commit: d4f25a3e562008648d45bcf2d70bcc7422cad84e
+Upstream Linda is based on NVDA by NV Access and contributors. NVDA is
+a trademark of NV Access Limited. No affiliation or endorsement is implied.
+See copying.txt for the GNU GPL version 2 or later, exceptions and dependency
+notices. Readers should retain all original attribution and licence notices.
+
+Local modifications in linda-source.tar.gz include AccessiMind Reader labels,
+Turkish UI strings, panel and frame commands in source/globalPlugins/
+accessimind_panels.py and removal of the optional OpenEVV flake input,
+dependency and driver. The installed panel file is copied separately from
+that source tree after unpacking the Nix closure. The speech synthesizer
+is eSpeak NG. The package contains no personal NVDA profile.
+
+The modified source includes Nix and Meson build files and flake.lock.
+From its unpacked directory:
+nix --extra-experimental-features 'nix-command flakes' build "path:$PWD"
+The file paths lists the actual Nix runtime closure. It is an inventory,
+not a complete third-party source archive. Check all third-party terms,
+source availability and exact versions before external distribution.

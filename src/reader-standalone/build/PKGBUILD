@@ -1,0 +1,13 @@
+pkgname=accessimind-reader-preview
+pkgver=1.1.1
+pkgrel=1
+pkgdesc='Screen reader for Linux desktops based on the Linda port of NVDA'
+url='https://github.com/sarperarikan/AccessiMind-OS'
+arch=('x86_64')
+license=('GPL-2.0-or-later' 'custom')
+depends=('bash' 'coreutils' 'python' 'bubblewrap' 'at-spi2-core' 'dbus')
+optdepends=('pipewire-pulse: audio output through PipeWire' 'pulseaudio: native PulseAudio output' 'proot: fallback when namespaces are unavailable')
+options=('!strip' '!debug' '!zipman' '!purge' 'libtool' 'staticlibs' 'emptydirs' '!lto')
+package() {
+    cp -a --no-preserve=ownership "$READER_STAGE/." "$pkgdir/"
+}

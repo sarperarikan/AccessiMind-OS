@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(dirname "$(readlink -f -- "$0")")
+app=$(cat "$here/app")
+pulse=$(cat "$here/pulse")
+locale=${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}
+profile=${XDG_CONFIG_HOME:-$HOME/.config}/accessimind-reader-preview
+text() { if [[ $locale == tr* ]]; then echo "$2"; else echo "$1"; fi; }
+if [[ $(uname -m) != x86_64 ]]; then text 'Requires x86-64 Linux.' '64 bit x86 Linux gerekiyor.' >&2; exit 1; fi
+if (( EUID == 0 )); then text 'Start from a regular desktop account.' 'Normal masaüstü hesabınızdan başlatın.' >&2; exit 1; fi
+if [[ ! -x "$here$app/bin/linda" || ! -f "$here$pulse/lib/libpulse.so.0" ]]; then
+  text 'Incomplete installation. Extract the whole archive.' 'Kurulum eksik. Arşivin tamamını çıkarın.' >&2; exit 1
+fi
+case ${1:-} in
+ --version) echo "AccessiMind Reader Preview 1.1.1"; exit 0;;
+ --autostart-on|--autostart-off)
+    exec python3 "$here/autostart.py" "$1" "$here/start";;
+esac
+
+# Expose the immutable closure only inside this process tree. Preserve the
+# desktop's sockets, home, current directory and device nodes.
+runner=()
+if command -v bwrap >/dev/null && bwrap --ro-bind / / -- /bin/true 2>/dev/null; then
+    runner=(bwrap)
+    if [[ -d /nix && ! -L /nix ]]; then
+        runner+=(--dev-bind / /)
+    else
+        for item in /*; do
+            [[ $item == /nix ]] && continue
+            if [[ -L $item ]]; then
+                runner+=(--symlink "$(readlink "$item")" "$item")
+            elif [[ -d $item && -x $item ]]; then
+                runner+=(--dev-bind "$item" "$item")
+            fi
+        done
+    fi
+    runner+=(--ro-bind "$here/nix" /nix --)
+elif command -v proot >/dev/null; then
+    runner=(proot -b "$here/nix:/nix" -w "$PWD")
+else
+    text 'Install bubblewrap with user namespaces enabled or use proot.' 'Kullanıcı ad alanları etkin bubblewrap veya proot kurun.' >&2
+    exit 1
+fi
+if [[ ${1:-} == --doctor ]]; then
+    echo "AccessiMind Reader Preview 1.1.1 · x86_64 · ${runner[0]}"
+    echo "$profile"
+    echo "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-?}"
+    "${runner[@]}" /bin/test -x "$app/bin/linda"
+    [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]] || text 'Graphical session missing.' 'Grafik oturumu bulunamadı.'
+    [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] || text 'Check session D-Bus.' 'Oturum D-Bus bağlantısını denetleyin.'
+    if [[ -n ${WAYLAND_DISPLAY:-} && ! -S /run/linda-keyd/socket ]]; then
+        text 'Wayland needs linda-keyd for reader shortcuts. Try X11.' 'Wayland kısayolları için linda-keyd gerekiyor. X11 deneyin.'
+    fi
+    if command -v pactl >/dev/null; then pactl info || text 'Check the audio server.' 'Ses sunucusunu denetleyin.'; fi
+    exit 0
+fi
+export LINDA_AUDIO_SINK=${LINDA_AUDIO_SINK:-pulse}
+export LINDA_PULSE_LIB="$pulse/lib/libpulse.so.0"
+custom=no
+for arg in "$@"; do
+    case $arg in --factory|-c|-c?*|--config-path|--config-path=*|--secure|-s) custom=yes;; esac
+done
+case ${1:-} in
+    --session-report|--take-keyboard|--register-desktop|--unregister-desktop|--setup-wine|--unsetup-wine|--wine-exec|--gdm-greeter|--help|-h) ;;
+    say) if [[ $custom == no ]]; then
+        shift
+        if [[ -f "$profile/nvda.ini" ]]; then set -- say --config-path "$profile" "$@"
+        else set -- say --factory "$@"; fi
+    fi;;
+    *) if [[ $custom == no ]]; then
+        if [[ ! -e "$profile/nvda.ini" ]]; then
+            (umask 077; mkdir -p "$profile"; set -C; lang=en; if [[ $locale == tr* ]]; then lang=tr; fi; cat "$here/default-$lang.ini" > "$profile/nvda.ini") 2>/dev/null || [[ -f "$profile/nvda.ini" ]]
+        fi
+        set -- -c "$profile" "$@"
+    fi;;
+esac
+exec "${runner[@]}" "$app/bin/linda" "$@"

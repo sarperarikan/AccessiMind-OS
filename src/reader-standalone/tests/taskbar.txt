@@ -1,0 +1,5 @@
+Speaking [LangChangeCommand ('tr'), '1. Başlat — accessimind-taskbar', '1 bölü 7', CancellableSpeech (still valid)]
+Speaking [LangChangeCommand ('tr'), '2. Ses bilinmiyor — accessimind-taskbar', '2 bölü 7', CancellableSpeech (still valid)]
+Speaking [LangChangeCommand ('tr'), '1. Ses bilinmiyor — accessimind-taskbar', '1 bölü 5', CancellableSpeech (still valid)]
+Speaking [LangChangeCommand ('tr'), '2. Wi-Fi ayarları — accessimind-taskbar', '2 bölü 5', CancellableSpeech (still valid)]
+Speaking [LangChangeCommand ('tr'), '1. Başlat — accessimind-taskbar', '1 bölü 1', CancellableSpeech (still valid)]

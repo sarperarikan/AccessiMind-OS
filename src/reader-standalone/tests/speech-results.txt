@@ -1,0 +1,4 @@
+tr espeak tr tr 151
+00001-stream002.wav 3.230385487528345 seconds, peak 10166
+en espeak en-us en 151
+00001-stream002.wav 3.0983219954648527 seconds, peak 8940

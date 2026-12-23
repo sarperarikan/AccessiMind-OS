@@ -9,6 +9,12 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 </div>
 
+## AccessiMind Reader 1.1.1
+
+Reach Start, volume and Wi-Fi from the keyboard. Choose DEB, RPM, Arch or the portable build for x86-64 Linux.
+
+[Download the standalone Linux preview](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.1-preview) · [Installation guide](src/reader-standalone/README.md)
+
 ## [Release notes · AccessiMind Reader 1.1.0](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview)
 
 **Linux patch · Preview** · Manual update for compatible AccessiMind OS systems. The Windows panel updater does not install this patch.

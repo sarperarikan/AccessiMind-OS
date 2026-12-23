@@ -9,6 +9,12 @@
 
 </div>
 
+## AccessiMind Okuyucu 1.1.1
+
+Başlat, ses ve Wi-Fi denetimlerine klavyeyle ulaşın. x86-64 Linux için DEB, RPM, Arch veya taşınabilir paketi seçin.
+
+[Bağımsız Linux ön sürümünü indir](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.1-preview) · [Kurulum kılavuzu](src/reader-standalone/README.tr.md)
+
 ## [Sürüm notları · AccessiMind Okuyucu 1.1.0](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview)
 
 **Linux yaması · Ön sürüm** · Uyumlu AccessiMind OS sistemlerine elle kurulur. Windows paneli bu yamayı otomatik kurmaz.

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=AccessiMind Reader Preview
+GenericName=Screen Reader
+GenericName[tr]=Ekran Okuyucu
+Comment=Read the desktop with speech and braille
+Comment[tr]=Masaüstünü sesli ve Braille olarak okuyun
+Type=Application
+Exec=accessimind-reader-preview
+Icon=preferences-desktop-accessibility
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=NVDA;speech;braille;reader;
+Keywords[tr]=NVDA;konuşma;braille;okuyucu;
