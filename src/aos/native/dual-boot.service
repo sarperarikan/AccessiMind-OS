@@ -1,0 +1,24 @@
+[Unit]
+Description=AccessiMind spoken operating system choice
+ConditionKernelCommandLine=!boot=live
+ConditionKernelCommandLine=!accessimind.dualboot=0
+ConditionPathExists=/sys/firmware/efi/efivars
+ConditionPathIsMountPoint=/boot/efi
+After=local-fs.target alsa-restore.service alsa-state.service systemd-udev-trigger.service
+Before=accessimind-boot-speech.service display-manager.service lightdm.service getty@tty1.service
+
+[Service]
+Type=oneshot
+Environment=LANG=C.UTF-8
+ExecStart=/usr/bin/python3 -B /usr/lib/accessimind-desktop/dual-boot
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+StateDirectory=accessimind-dual-boot
+TimeoutStartSec=infinity
+TimeoutStopSec=2s
+
+[Install]
+WantedBy=graphical.target

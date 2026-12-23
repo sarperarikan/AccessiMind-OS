@@ -53,7 +53,7 @@ class PreferenceTest {
     }
 }''',encoding='utf8')
     exe=d/'Test.exe'
-    sp.run([str(csc),'/nologo','/main:PreferenceTest','/define:PUBLIC_RELEASE','/reference:System.Web.Extensions.dll','/reference:System.Management.dll','/platform:x64','/codepage:65001','/out:'+str(exe),str(test),*map(str,[root/(n+'.cs') for n in ('FirstRun','PanelSettings','PanelLanguage','Account','Audio','Hardware','Wizard','Keyboard','Desktop','Navigation','Playback','Announce','ReaderExtras','PanelUpdate','WslSetup','ClipboardBridge')])],check=True)
+    sp.run([str(csc),'/nologo','/main:PreferenceTest','/define:PUBLIC_RELEASE','/reference:System.Web.Extensions.dll','/reference:System.Management.dll','/platform:x64','/codepage:65001','/out:'+str(exe),str(test),*map(str,[root/(n+'.cs') for n in ('FirstRun','PanelSettings','PanelLanguage','Account','Audio','Hardware','Wizard','Keyboard','Desktop','DualBoot','Navigation','Playback','Announce','ReaderExtras','PanelUpdate','WslSetup','ClipboardBridge')])],check=True)
     for item in ['Installed','Portable']:
         folder=d/item
         folder.mkdir()

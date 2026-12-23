@@ -36,3 +36,9 @@ Her kopya kendi uygulama klasöründeki Settings dizinini kullanır. Taşınabil
 Destek hatırlatmasını gizleme tercihi Linux hesabına göre saklanır. Ses ve mikrofon penceresinde düzeyleri hatırlama kutusunu seçip Uygula düğmesine basabilirsiniz. Ses düzeyleri ortak WSLg oturumlarını etkileyebilir. Mikrofon açılışta otomatik olarak sessizden çıkarılmaz.
 
 Kaldırma işlemi Settings, System ve Shared dizinlerini korur. Linux uygulama verileri System diskinde kalır. Windows Wi-Fi profilleri, fiziksel aygıt seçimleri ve tüm dağıtımlara uygulanan .wslconfig ayarları Windows tarafından yönetilir. İsteğe bağlı klasör paylaşımı oturumla sınırlıdır.
+
+## Windows yanında kurulum hazırlığı
+
+Alt+M ile Donanım ve ses grubundaki Windows yanında kurulum hazırlığı komutunu seçin. WSL açmadan kullanmak için `AccessiMindOS.exe --dual-boot` çalıştırın. Bağımsız sürümün adı `AccessiMind-DualBoot-SecureBoot.exe`.
+
+Tab ile disk raporuna ve hedef boyuta gidin. 150 GiB örnek değerdir. Yedek ve kurtarma ortamını kontrol edin. Şifreleme açıksa kurtarma anahtarına erişebildiğinizi doğrulayın. Anahtarı bu araca girmeyin. Planı incele ile rapora dönün. Durun uyarısı alırsanız kuruluma geçmeyin. Yeniden tara ile raporu güncelleyin. Escape ile kapatın. Bu araç yalnızca plan sunar. Disk veya önyükleme kayıtlarını değiştirmez.

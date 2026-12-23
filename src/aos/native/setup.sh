@@ -69,3 +69,4 @@ bash "$src/../access/locale-install.sh" "$root"
 bash "$src/../access/access-install.sh" "$root"
 
 bash "$src/speech-install.sh" "$root"
+bash "$src/dual-setup.sh" "$root"

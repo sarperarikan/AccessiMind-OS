@@ -9,6 +9,12 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 </div>
 
+## AccessiMind OS 1.7.4 · Secure Boot Preview 2
+
+Try the spoken USB menu with Secure Boot enabled. The Windows readiness check leaves disks unchanged. Physical dual boot remains unverified.
+
+[Downloads and release notes](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-secureboot-preview.2)
+
 ## AccessiMind Reader 1.1.4 · Source update
 
 Press Insert+N and choose Preferences → Settings. The duplicate settings entry is gone. Preferences also lets you edit speech dictionaries, change symbol pronunciation and assign input gestures.
@@ -77,7 +83,7 @@ On native Linux, extract the add-on as a ZIP to an empty ~/.config/linda/addons/
 <a id="download"></a>
 ## Download and verify
 
-This is a public preview. The public builds exclude private add-ons, personal profiles and proprietary IBM speech data.
+The older 1.4 and 1.5 packages exclude private add-ons, personal profiles and IBM speech data. The 1.7.4 Secure Boot preview above includes the add-ons and IBM ECI voice components.
 
 Download [download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) to a new folder. For v1.5, run **one** command there with Python 3.9 or later. The helper streams the numbered parts into one file, verifies SHA-256 and does not launch the result.
 

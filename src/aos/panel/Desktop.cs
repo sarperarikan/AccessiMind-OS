@@ -180,7 +180,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     System.Collections.Concurrent.BlockingCollection<string> queue;
     bool restarting,stopping,heard;
     Playback playback;
-    Button power,report,setupWizard;
+    Button power,report,setupWizard,dualBoot;
     void Speak(string message){Status(message);Announce.Say(message);}
     void Power(bool restart,bool exit){
         if(!ready || stopping || starting || storeRunning)return;
@@ -194,7 +194,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
     Button supportProject;
     void Mode(bool active){
         controls.Enabled=true;
-        foreach(Control c in controls.Controls)c.Enabled=active || c==power || c==setupWizard || c==report || c==supportProject;
+        foreach(Control c in controls.Controls)c.Enabled=active || c==power || c==dualBoot || c==setupWizard || c==report || c==supportProject;
         power.Text=active?PanelLanguage.T("Linux’u &kapat"):PanelLanguage.T("Linux’u &başlat");
     }
     void WriteCommand(string key){
@@ -463,6 +463,10 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         navigation.Group=1;
         Add("Okuyucuyu yeniden &başlat",()=>{WriteCommand("reader");Speak(PanelLanguage.T("Ekran okuyucu yeniden başlatılıyor."));return Task.FromResult(true);});
         navigation.Group=2;
+        dualBoot=Add("Windows yanında kurulum hazırlığı",()=>{
+            using(var dialog=new DualBoot())dialog.ShowDialog(this);
+            return Task.FromResult(true);
+        });
         Add("&Donanım ve depolama",()=>{Hardware.Show(this);return Task.FromResult(true);});
         Add("Se&s ve mikrofon",()=>{Audio.Show(this);return Task.FromResult(true);});
         foreach(string pair in new[]{"&Uygulamalar|applications","Uygulama mağazası|market","&Reader menüsü|menu","&Paneller|panels","&Çerçeveler|frames","&Eklentiler|addons","Odağı oku|focus","Dosyalar|home","&Terminal|terminal","Enter|enter","Esc|escape"}){
@@ -640,6 +644,11 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         }while(restarting);
     }
     [STAThread] static void Main(string[] args){
+        if(args.Length==1 && args[0]=="--dual-boot"){
+            Application.EnableVisualStyles();
+            Application.Run(new DualBoot());
+            return;
+        }
 #if PUBLIC_RELEASE
         if(PanelUpdate.Bootstrap(args))return;
 #endif

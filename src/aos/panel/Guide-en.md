@@ -36,3 +36,9 @@ Each copy uses Settings beside AccessiMindOS.exe. The installed edition normally
 The support reminder is remembered per Linux account. Select the remember levels checkbox in the audio and microphone window and choose Apply to restore levels on startup. Levels can affect shared WSLg sessions. The microphone is never automatically unmuted.
 
 Uninstall keeps Settings, System and Shared. Linux application data stays on the System disk. Windows manages Wi-Fi profiles, physical devices and global .wslconfig options. Optional folder sharing lasts for one session.
+
+## Prepare to install alongside Windows
+
+Press Alt+M, expand Hardware and audio and choose Prepare to install alongside Windows. Run `AccessiMindOS.exe --dual-boot` to bypass WSL or use the standalone `AccessiMind-DualBoot-SecureBoot.exe`.
+
+Tab to the disk report and target size. 150 GiB is an example. Verify your backup and recovery media. If encrypted, confirm access to your recovery key. Never enter the key in this tool. Choose Review plan to return to the report. Do not proceed if the report says Stop. Choose Rescan to update the report. Press Escape to close. This planner leaves disks and boot records unchanged.

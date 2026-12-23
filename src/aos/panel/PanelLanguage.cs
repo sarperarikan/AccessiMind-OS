@@ -27,6 +27,7 @@ internal static class PanelLanguage {
         return true;
     }
     static readonly Dictionary<string,string> labels=new Dictionary<string,string>{
+        {"Windows yanında kurulum hazırlığı", "Prepare to install alongside Windows"},
         {"İlk kurulum sihirbazını yeniden çalıştır", "Run setup wizard again"},
         {"Windows Ollama bağlantısını aç", "Connect Windows Ollama"},
         {"Uygulama mağazası", "App store"},

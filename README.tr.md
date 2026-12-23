@@ -9,6 +9,12 @@
 
 </div>
 
+## AccessiMind OS 1.7.4 · Secure Boot ön sürümü 2
+
+Secure Boot açıkken sesli USB menüsünü deneyin. Windows hazırlık aracı diski değiştirmez. Fiziksel çift önyükleme henüz doğrulanmadı.
+
+[Dosyalar ve sürüm notları](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-secureboot-preview.2)
+
 ## AccessiMind Okuyucu 1.1.4 · Kaynak kodu
 
 Insert+N ile Tercihler → Ayarlar yolunu açın. Ana menüdeki ikinci ayarlar bağlantısı kaldırıldı. Tercihler altında konuşma sözlüklerini, noktalama işaretlerinin okunuşunu ve girdi hareketlerini düzenleyebilirsiniz.
@@ -77,7 +83,7 @@ Doğrudan Linux kurulumunda eklentiyi ZIP olarak boş ~/.config/linda/addons/enh
 <a id="download"></a>
 ## İndirme ve doğrulama
 
-Bu bir ön sürümdür. Herkese açık paketlere özel eklentiler, kişisel profiller ve tescilli IBM ses verileri eklenmedi.
+Eski 1.4 ve 1.5 paketlerinde özel eklentiler, kişisel profiller ve IBM ses verileri yoktur. Yukarıdaki 1.7.4 Secure Boot ön sürümünde eklentiler ve IBM ECI ses bileşenleri bulunur.
 
 [download.py](https://raw.githubusercontent.com/sarperarikan/AccessiMind-OS/main/download.py) dosyasını yeni bir klasöre indirin. v1.5 için aynı klasörde Python 3.9 veya üzeriyle aşağıdaki komutlardan **birini** çalıştırın. Araç numaralı parçaları birleştirir, SHA-256 değerini doğrular ve dosyayı kendiliğinden çalıştırmaz.
 

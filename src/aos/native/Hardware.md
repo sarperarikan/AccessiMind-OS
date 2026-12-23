@@ -6,7 +6,7 @@ Fiziksel Linux oturumunda “Wi-Fi ayarlarını aç” bağlantı düzenleyicisi
 
 ## Kurulumdan önce
 
-- Bu kişisel ISO Intel ve AMD x86-64 cihazlar içindir. ARM cihazlarda çalışmaz. BIOS ve UEFI başlangıç seçenekleri vardır. İmzasız önyükleyici Secure Boot desteklemez.
+- Bu kişisel ISO Intel ve AMD x86-64 cihazlar içindir. ARM cihazlarda çalışmaz. BIOS ve UEFI başlangıç seçenekleri vardır. Secure Boot önizlemesinde 64 bit UEFI ve Windows yanında kur seçeneği imzalı Debian önyükleyicisini kullanır. Donanım yazılımı bu imzaya güvenmelidir.
 - Önce canlı masaüstünde ses, ekran okuyucu, klavye, dokunmatik yüzey, kablosuz ağ ve hedef diski kontrol edin. Görüntü sorunu olursa GRUB menüsündeki güvenli grafik seçeneğini deneyin. Donanım raporu uyumluluk garantisi vermez.
 - Donanım desteği Debian çekirdeğine ve main ile non-free-firmware depolarına dayanır. Intel ve AMD mikro kodları, AMD, Intel ve NVIDIA grafik firmware dosyaları, kablosuz ağ ve ses paketleri dahildir. NVIDIA’nın özel grafik sürücüsü kurulmaz.
 - Kurulum öncesi dosyalarınızı yedekleyin. Windows yanında kurulum için BitLocker kurtarma anahtarını hazır tutun. Disk veya bölüm seçiminden emin değilseniz kurulumu durdurun.
@@ -14,4 +14,4 @@ Fiziksel Linux oturumunda “Wi-Fi ayarlarını aç” bağlantı düzenleyicisi
 
 ## English
 
-Press Super+i in MATE (use dotted i with Turkish Q) for System Settings or F7 in OpenDive to search tools. Hardware and drivers reports PCI drivers, the audio sink and firmware. Try the live desktop before installing and check sound, networking, keyboard, display and storage. Back up data first. The personal x86-64 image uses an unsigned bootloader and does not support Secure Boot. It includes Debian non-free-firmware packages and personal add-ons. Hardware compatibility depends on the device.
+Press Super+i in MATE (use dotted i with Turkish Q) for System Settings or F7 in OpenDive to search tools. Hardware and drivers reports PCI drivers, the audio sink and firmware. Try the live desktop before installing and check sound, networking, keyboard, display and storage. Back up data first. The Secure Boot preview uses signed Debian loaders for x64 UEFI and Install alongside Windows. Firmware must trust the signing chain. It includes Debian non-free-firmware packages and personal add-ons. Hardware compatibility depends on the device.
