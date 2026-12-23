@@ -11,7 +11,7 @@
     const tr = document.documentElement.lang === 'tr';
     const a = document.createElement('a');
     a.href = 'https://github.com/' + project + '/releases/tag/' + latest.tag_name;
-    a.textContent = (tr ? 'Son yayın ' : 'Newest release ') + latest.tag_name +
+    a.textContent = (tr ? 'Son Windows paneli sürümü ' : 'Latest Windows panel release ') + latest.tag_name +
       (latest.prerelease ? (tr ? ' (ön sürüm)' : ' (preview)') : '');
     link.before(a, ' · ');
   } catch { /* Static links remain available. */ }

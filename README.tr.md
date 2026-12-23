@@ -5,9 +5,23 @@
 
 **Sesle takip edebileceğiniz, klavyeyle yönetebileceğiniz bir Debian masaüstü.**
 
-[English](README.md) · Türkçe · [Proje sayfası](https://sarperarikan.github.io/AccessiMind-OS/tr.html) · [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5) · [Sorun bildirin](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
+[English](README.md) · Türkçe · [Proje sayfası](https://sarperarikan.github.io/AccessiMind-OS/tr.html) · [Sürümler](https://github.com/sarperarikan/AccessiMind-OS/releases) · [Sorun bildirin](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
 
 </div>
+
+## [Sürüm notları · AccessiMind Okuyucu 1.1.0](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview)
+
+**Linux yaması · Ön sürüm** · Uyumlu AccessiMind OS sistemlerine elle kurulur. Windows paneli bu yamayı otomatik kurmaz.
+
+Belgeden ayrılmadan ses düzeyini kontrol edin. Insert + Shift + Alt + T ile bildirim alanını açın, ok tuşlarıyla Ses öğesine gelin ve Esc ile belgeye dönün.
+
+PCManFM-Qt, sekme de odak bildirdiğinde seçili dosyanın adını okur. Nemo’da odaklanan dosya simgesinin yanlışlıkla görünmez olarak anons edilmesi düzeltildi.
+
+[Tüm değişiklikler ve kısayollar](https://sarperarikan.github.io/AccessiMind-OS/tr.html#release-notes) · [Kurulum ve kaldırma](src/aos/reader/desktop11/README.md)
+
+## Linux erişilebilirlik ekosistemi
+
+[Debian](https://www.debian.org/) paketleri, [Linux](https://www.kernel.org/) ise sistemin çekirdeğini sağlar. [MATE](https://mate-desktop.org/) masaüstü ve uygulamalar, denetimleri ve odağı [AT-SPI](https://gitlab.gnome.org/GNOME/at-spi2-core) üzerinden iletir. [Linda](https://github.com/getlinda/linda), [NV Access](https://www.nvaccess.org/) ve katkıda bulunanların geliştirdiği [NVDA](https://github.com/nvaccess/nvda)’yı [Linux](https://www.kernel.org/)’a taşır. AccessiMind iki dilde kullanım desteği ve masaüstü kısayolları ekler.
 
 USB ile canlı masaüstünü deneyin veya Windows içinde çalıştırın. Başlat → Erişilebilirlik menüsünden AccessiMind Okuyucu, fare işaretçisini izleyen büyüteç ve kontrast ayarlarına ulaşabilirsiniz. Türkçe ve İngilizce desteklenir.
 

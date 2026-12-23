@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AccessiMind OS · A desktop you can hear</title><meta name="description" content="Start a Debian desktop from USB or open it inside Windows. AccessiMind Reader speaks in English and Turkish, with keyboard access to the apps and settings you use every day.">
+<title>AccessiMind OS — Debian Linux with NVDA navigation through Linda</title><meta name="description" content="Explore a Debian Linux desktop by keyboard. AccessiMind Reader builds on Linda, the Linux port of NVDA. Hear a tour and read the latest release notes.">
+<link rel="canonical" href="https://sarperarikan.github.io/AccessiMind-OS/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sarperarikan.github.io/AccessiMind-OS/">
+<meta property="og:title" content="AccessiMind OS — Debian Linux with NVDA navigation through Linda"><meta property="og:description" content="Explore a Debian Linux desktop by keyboard. AccessiMind Reader builds on Linda, the Linux port of NVDA. Hear a tour and read the latest release notes.">
+<meta property="og:image" content="https://sarperarikan.github.io/AccessiMind-OS/assets/logo.png"><meta property="og:image:alt" content="AccessiMind OS">
+<meta name="twitter:card" content="summary">
 <link rel="alternate" hreflang="en" href="./"><link rel="alternate" hreflang="tr" href="tr.html">
 <link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main"><a class="brand" href="index.html"><img src="assets/logo.png" alt="">AccessiMind OS</a>
-<div class="row"><a href="#reader">Reader</a><a href="#tours">Audio tours</a><a href="#apps">Apps</a><a href="#download">Download</a><a href="#updates">Updates</a><a href="#keys">Shortcuts</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="tr" href="tr.html">Türkçe</a></div></nav></header>
+<div class="row"><a href="#reader">Reader</a><a href="#tours">Audio tours</a><a href="#apps">Apps</a><a href="#download">Download</a><a href="#release-notes">Release notes</a><a href="#updates">Updates</a><a href="#keys">Shortcuts</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="tr" href="tr.html">Türkçe</a></div></nav></header>
 <main id="main" tabindex="-1"><div class="hero"><div class="wrap split">
 <div><div class="eyebrow">Debian 13 · MATE · x86-64</div>
 <h1>A desktop you<br><span>can hear.</span></h1>
@@ -17,6 +22,19 @@
 <section class="player" id="listen"><div><h2>Hear the first announcement</h2><p>English installation preview · “Preparing Access Mind installation checks.”</p></div>
 <audio controls preload="metadata" aria-label="English startup announcement" src="assets/start-en.wav"><a href="assets/start-en.wav">WAV</a></audio></section>
 
+<section id="release-notes" aria-labelledby="release-heading">
+<small>Release notes · Linux patch · Preview</small>
+<h2 id="release-heading">AccessiMind Reader 1.1.0</h2>
+<div class="notes-grid"><div><p>Check the volume without leaving a document. Press Insert + Shift + Alt + T, move to Sound with the arrow keys, then press Escape to return.</p><p>PCManFM-Qt now announces selected files when the tab also reports focus. Nemo avoids calling a focused file icon invisible.</p></div>
+<ul class="release-keys"><li><kbd>Insert + Shift + Alt + P</kbd> Panel controls</li><li><kbd>Insert + Shift + Alt + T</kbd> Notification area</li><li><kbd>Insert + Shift + Alt + M</kbd> Desktop menus</li></ul></div>
+<p>If the desktop does not expose these controls, the title identifies a list of open windows, settings or applications. Large Qt folders may skip some selections. Tests used X11.</p><p>Manual update for compatible AccessiMind OS systems. The Windows panel updater does not install this patch.</p>
+<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview">Get the Linux patch</a>
+<a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/src/aos/reader/desktop11/README.md">Install or remove the patch</a></div>
+<details><summary>Previous releases</summary>
+<ul><li><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.2">1.5.2</a> · Object navigation and a bridge for licensed IBM TTS voices on Windows</li>
+<li><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.1">1.5.1</a> · Signed Windows panel updates</li>
+<li><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5">1.5</a> · Windows packages and the 1.4 TTS live image</li></ul></details>
+</section>
 <section id="tours" aria-labelledby="tour-title">
 <small>Audio guide</small>
 <h2 id="tour-title">Explore the desktop by ear</h2>
@@ -26,6 +44,7 @@
 <a lang="tr" href="tr.html#tours">Türkçe tur</a></div>
 <details><summary>Follow all 11 keystrokes</summary><p>Recorded in an isolated AccessiMind OS test session. Each line gives the key pressed and the text sent to speech by the reader. Times are approximate.</p><ol><li>00:01  Insert + Tab — Desktop desktop pane</li><li>00:05  F6 — Taskbar. Start button</li><li>00:09  F6 — Taskbar panel. Taskbar · Show desktop button</li><li>00:13  F6 — Notification area panel. Sound 100% button</li><li>00:17  Right Arrow — Wi-Fi settings button</li><li>00:21  Right Arrow — Bluetooth settings button</li><li>00:24  F6 — Desktop. Icon View list</li><li>00:28  Super (Windows key) — menu</li><li>00:32  Down Arrow — Accessibility subMenu A 1 of 11</li><li>00:36  Down Arrow — Accessories subMenu A 2 of 11</li><li>00:40  Escape — Desktop. Icon View list</li></ol></details>
 </section>
+<section id="ecosystem"><small>Project credits</small><h2>The Linux accessibility ecosystem</h2><p><a href="https://www.debian.org/">Debian</a> supplies the packages and <a href="https://www.kernel.org/">Linux</a> runs the system. The <a href="https://mate-desktop.org/">MATE</a> desktop and applications share controls and focus through <a href="https://gitlab.gnome.org/GNOME/at-spi2-core">AT-SPI</a>. <a href="https://github.com/getlinda/linda">Linda</a> brings <a href="https://github.com/nvaccess/nvda">NVDA</a>, developed by <a href="https://www.nvaccess.org/">NV Access</a> and contributors, to <a href="https://www.kernel.org/">Linux</a>. AccessiMind adds bilingual guidance and keyboard navigation for the desktop.</p></section>
 <section id="reader" class="origin">
 <small>AccessiMind Reader</small>
 <h2>From NVDA to a Linux desktop</h2>

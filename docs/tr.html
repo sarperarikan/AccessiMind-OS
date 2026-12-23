@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AccessiMind OS · Sesli masaüstünüz</title><meta name="description" content="Debian masaüstünü USB’den başlatın veya Windows içinde açın. AccessiMind Okuyucu ile günlük uygulamalarınıza ve ayarlarınıza Türkçe ve İngilizce seslendirme ve klavye desteğiyle ulaşın.">
+<title>AccessiMind OS — Linda ile Debian Linux’ta NVDA deneyimi</title><meta name="description" content="Debian Linux masaüstünü klavyeyle keşfedin. AccessiMind Okuyucu, NVDA’nın Linux portu Linda’yı temel alır. Sesli turu dinleyin ve sürüm notlarını okuyun.">
+<link rel="canonical" href="https://sarperarikan.github.io/AccessiMind-OS/tr.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sarperarikan.github.io/AccessiMind-OS/tr.html">
+<meta property="og:title" content="AccessiMind OS — Linda ile Debian Linux’ta NVDA deneyimi"><meta property="og:description" content="Debian Linux masaüstünü klavyeyle keşfedin. AccessiMind Okuyucu, NVDA’nın Linux portu Linda’yı temel alır. Sesli turu dinleyin ve sürüm notlarını okuyun.">
+<meta property="og:image" content="https://sarperarikan.github.io/AccessiMind-OS/assets/logo.png"><meta property="og:image:alt" content="AccessiMind OS">
+<meta name="twitter:card" content="summary">
 <link rel="alternate" hreflang="en" href="./"><link rel="alternate" hreflang="tr" href="tr.html">
 <link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css"></head>
 <body><a class="skip" href="#main">İçeriğe geç</a>
 <header><nav class="wrap" aria-label="Ana menü"><a class="brand" href="tr.html"><img src="assets/logo.png" alt="">AccessiMind OS</a>
-<div class="row"><a href="#reader">Okuyucu</a><a href="#tours">Sesli turlar</a><a href="#apps">Uygulamalar</a><a href="#download">İndir</a><a href="#updates">Güncellemeler</a><a href="#keys">Kısayollar</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="en" href="index.html">English</a></div></nav></header>
+<div class="row"><a href="#reader">Okuyucu</a><a href="#tours">Sesli turlar</a><a href="#apps">Uygulamalar</a><a href="#download">İndir</a><a href="#release-notes">Sürüm notları</a><a href="#updates">Güncellemeler</a><a href="#keys">Kısayollar</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="en" href="index.html">English</a></div></nav></header>
 <main id="main" tabindex="-1"><div class="hero"><div class="wrap split">
 <div><div class="eyebrow">Debian 13 · MATE · x86-64</div>
 <h1><span>Sesli</span><br>masaüstünüz.</h1>
@@ -17,6 +22,19 @@
 <section class="player" id="listen"><div><h2>İlk anonsu dinleyin</h2><p>Türkçe canlı oturum · “AccessiMind başlatılıyor. Masaüstü hazırlanıyor.”</p></div>
 <audio controls preload="metadata" aria-label="Türkçe başlangıç anonsu" src="assets/start-tr.wav"><a href="assets/start-tr.wav">WAV</a></audio></section>
 
+<section id="release-notes" aria-labelledby="release-heading">
+<small>Sürüm notları · Linux yaması · Ön sürüm</small>
+<h2 id="release-heading">AccessiMind Okuyucu 1.1.0</h2>
+<div class="notes-grid"><div><p>Belgeden ayrılmadan ses düzeyini kontrol edin. Insert + Shift + Alt + T ile bildirim alanını açın, ok tuşlarıyla Ses öğesine gelin ve Esc ile belgeye dönün.</p><p>PCManFM-Qt, sekme de odak bildirdiğinde seçili dosyanın adını okur. Nemo’da odaklanan dosya simgesinin yanlışlıkla görünmez olarak anons edilmesi düzeltildi.</p></div>
+<ul class="release-keys"><li><kbd>Insert + Shift + Alt + P</kbd> Panel denetimleri</li><li><kbd>Insert + Shift + Alt + T</kbd> Bildirim alanı</li><li><kbd>Insert + Shift + Alt + M</kbd> Masaüstü menüleri</li></ul></div>
+<p>Masaüstü bu öğeleri sunmadığında liste başlığı açık pencerelere, ayarlara veya uygulamalara geçtiğinizi bildirir. Büyük Qt klasörlerinde bazı seçimler atlanabilir. Testler X11 üzerinde yapıldı.</p><p>Uyumlu AccessiMind OS sistemlerine elle kurulur. Windows paneli bu yamayı otomatik kurmaz.</p>
+<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview">Linux yamasını indir</a>
+<a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/src/aos/reader/desktop11/README.md">Kurulum ve kaldırma</a></div>
+<details><summary>Önceki sürümler</summary>
+<ul><li><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.2">1.5.2</a> · Nesne dolaşımı ve Windows’ta lisanslı IBM TTS sesleri için köprü</li>
+<li><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5.1">1.5.1</a> · İmzalı Windows paneli güncellemeleri</li>
+<li><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5">1.5</a> · Windows paketleri ve 1.4 TTS canlı kalıbı</li></ul></details>
+</section>
 <section id="tours" aria-labelledby="tour-title">
 <small>Sesli rehber</small>
 <h2 id="tour-title">Masaüstünü dinleyerek keşfedin</h2>
@@ -26,6 +44,7 @@
 <a lang="en" href="index.html#tours">English tour</a></div>
 <details><summary>11 adımı tuşlarıyla takip edin</summary><p>Bu kayıt, AccessiMind OS üzerinde ayrı bir deneme oturumunda alındı. Satırlarda tuş ve ardından okuyucunun konuşmaya gönderdiği metin yer alıyor. Zamanlar yaklaşık değerlerdir.</p><ol><li>00:01  Insert + Tab — Masaüstü masaüstü bölmesi</li><li>00:05  F6 — Görev çubuğu. Başlat düğmesi</li><li>00:09  F6 — Görev çubuğu panel. Görev çubuğu · Masaüstünü göster düğmesi</li><li>00:13  F6 — Bildirim alanı panel. Ses 100% düğmesi</li><li>00:17  Sağ ok — Wi-Fi ayarları düğmesi</li><li>00:20  Sağ ok — Bluetooth ayarları düğmesi</li><li>00:24  F6 — Masaüstü. Simge Görünümü liste</li><li>00:28  Süper (Windows tuşu) — menü</li><li>00:32  Aşağı ok — Donatılar alt menü D 1 bölü 11</li><li>00:36  Aşağı ok — Erişilebilirlik alt menü E 2 bölü 11</li><li>00:40  Esc — Masaüstü. Simge Görünümü liste</li></ol></details>
 </section>
+<section id="ecosystem"><small>Proje kaynakları</small><h2>Linux erişilebilirlik ekosistemi</h2><p><a href="https://www.debian.org/">Debian</a> paketleri, <a href="https://www.kernel.org/">Linux</a> ise sistemin çekirdeğini sağlar. <a href="https://mate-desktop.org/">MATE</a> masaüstü ve uygulamalar, denetimleri ve odağı <a href="https://gitlab.gnome.org/GNOME/at-spi2-core">AT-SPI</a> üzerinden iletir. <a href="https://github.com/getlinda/linda">Linda</a>, <a href="https://www.nvaccess.org/">NV Access</a> ve katkıda bulunanların geliştirdiği <a href="https://github.com/nvaccess/nvda">NVDA</a>’yı <a href="https://www.kernel.org/">Linux</a>’a taşır. AccessiMind iki dilde kullanım desteği ve masaüstü kısayolları ekler.</p></section>
 <section id="reader" class="origin">
 <small>AccessiMind Okuyucu</small>
 <h2>NVDA’dan Linux masaüstüne</h2>

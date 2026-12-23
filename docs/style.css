@@ -67,3 +67,11 @@ summary:hover,details[open] summary{color:var(--mint);background:#142741}
 details p{max-width:75ch;padding:.9rem .75rem 0}
 @media(max-width:54rem){.path{grid-template-columns:1fr}.path li{padding-top:1.5rem}}
 @media(forced-colors:active){.path li,details,#tours{border-color:CanvasText}}
+
+#release-notes{border-block:1px solid var(--line);margin-top:2rem}
+.notes-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:1.7rem;align-items:center}
+.release-keys{margin:0;padding:0;list-style:none}
+.release-keys li{padding:.85rem 1rem;background:var(--panel);border-inline-start:3px solid var(--mint);margin-block:.5rem;border-radius:.35rem}
+.release-keys kbd{margin:.25rem .6rem .25rem 0;overflow-wrap:anywhere}
+#ecosystem p,#release-notes>p{max-width:76ch}
+@media(max-width:56rem){.notes-grid{grid-template-columns:minmax(0,1fr);gap:.25rem}}

@@ -5,9 +5,23 @@
 
 **A Debian desktop you can navigate by ear and keyboard.**
 
-English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.github.io/AccessiMind-OS/) · [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.5) · [Report an issue](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
+English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.github.io/AccessiMind-OS/) · [Releases](https://github.com/sarperarikan/AccessiMind-OS/releases) · [Report an issue](https://github.com/sarperarikan/AccessiMind-OS/issues/new)
 
 </div>
+
+## [Release notes · AccessiMind Reader 1.1.0](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.0-preview)
+
+**Linux patch · Preview** · Manual update for compatible AccessiMind OS systems. The Windows panel updater does not install this patch.
+
+Check the volume without leaving a document. Press Insert + Shift + Alt + T, move to Sound with the arrow keys, then press Escape to return.
+
+PCManFM-Qt now announces selected files when the tab also reports focus. Nemo avoids calling a focused file icon invisible.
+
+[All changes and shortcuts](https://sarperarikan.github.io/AccessiMind-OS/#release-notes) · [Installation and removal](src/aos/reader/desktop11/README.md)
+
+## The Linux accessibility ecosystem
+
+[Debian](https://www.debian.org/) supplies the packages and [Linux](https://www.kernel.org/) runs the system. The [MATE](https://mate-desktop.org/) desktop and applications share controls and focus through [AT-SPI](https://gitlab.gnome.org/GNOME/at-spi2-core). [Linda](https://github.com/getlinda/linda) brings [NVDA](https://github.com/nvaccess/nvda), developed by [NV Access](https://www.nvaccess.org/) and contributors, to [Linux](https://www.kernel.org/). AccessiMind adds bilingual guidance and keyboard navigation for the desktop.
 
 Try the live desktop from USB or open it inside Windows. AccessiMind Reader, a pointer-following magnifier and contrast controls are available from Start → Accessibility. English and Turkish are supported.
 
