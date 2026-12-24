@@ -1,4 +1,4 @@
-# Windows için AccessiMind OS 1.5
+# Windows için AccessiMind OS 1.7.5
 
 Bu paket için 64 bit Intel veya AMD işlemcili Windows, WSL 2, WSLg, etkin sanallaştırma ve ilk Linux hazırlığında en az 22 GB boş alan gerekir. 
 

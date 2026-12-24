@@ -9,6 +9,15 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 </div>
 
+## AccessiMind OS 1.7.5 · This PC and selection announcements
+
+Source preview. The 1.7.4 downloads below do not include these changes.
+
+- Open This PC from the desktop or Start menu. Check disk and USB drive names, available space and capacity. Press Shift+F10 for drive actions.
+- Open Windows drives in Caja inside Linux. While connected, Linux apps can modify or delete files within your Windows permissions. Use Shift+F10 to disconnect from Linux when done.
+- Tap left Alt in Caja to reach File, Edit and View. Press Ctrl+2 for list view with size and modification date.
+- Use Ctrl+Arrow to move without changing the selection and Ctrl+Space to toggle an item. As you extend or shrink a range with Shift+Arrow, Reader announces the item and selection count.
+
 ## AccessiMind OS 1.7.4 · TouchWiz
 
 Get the hybrid ISO for USB, the portable Windows ZIP or the Windows installer. The release includes a verified download and assembly tool. Windows setup needs the matching ZIP in the same folder.

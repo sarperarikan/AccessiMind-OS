@@ -1,0 +1,45 @@
+#!/bin/bash
+# One fixed drive root per letter. The Windows panel supplies the account and mode.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+cd /
+[[ $EUID == 0 && $(cat /etc/accessimind-release) == accessimind-os-1 ]]
+[[ $# == 3 && $1 =~ ^[a-z][a-z0-9_-]{0,30}$ ]]
+uid=$(id -u "$1")
+gid=$(id -g "$1")
+[[ $uid -ge 1000 && $uid -lt 65534 && $gid -ge 1000 && $(id -gn "$1") == "$1" ]]
+[[ $1 == reader && $uid == 1000 || $(cat "/var/lib/accessimind-accounts/$1") == "$uid" ]]
+[[ $2 == ro || $2 == rw || $2 == off ]]
+[[ $3 =~ ^[A-Z]$ || ( $2 == off && $3 == all ) ]]
+base=/mnt/AccessiMindDrives
+[[ $(stat -c %u:%a /mnt) == 0:755 && ! -L /mnt ]]
+if [[ ! -e $base ]]; then mkdir -m 711 "$base"; fi
+[[ ! -L $base && $(stat -c %u:%a "$base") == 0:711 ]]
+exec 9>"$base/.lock"
+flock -w 3 9
+dir=$base/$uid
+if [[ ! -e $dir ]]; then
+    mkdir -m 710 "$dir"
+    chgrp "$gid" "$dir"
+fi
+[[ ! -L $dir && $(stat -c %u:%g:%a "$dir") == 0:$gid:710 ]]
+if [[ $2 == off ]]; then
+    failed=0
+    for path in "$dir"/[A-Z]; do
+        [[ $3 == all || $path == "$dir/$3" ]] || continue
+        if mountpoint -q "$path"; then umount "$path" || failed=1; fi
+    done
+    exit "$failed"
+fi
+path=$dir/$3
+if [[ ! -e $path ]]; then mkdir -m 000 "$path"; fi
+[[ ! -L $path && -d $path ]]
+if ! mountpoint -q "$path"; then
+    mount -t drvfs "$3:" "$path" -o "uid=$uid,gid=$gid,umask=077,nosuid,nodev,noexec,$2"
+fi
+opts=$(findmnt -n -o OPTIONS --mountpoint "$path")
+source=$(findmnt -n -o SOURCE --mountpoint "$path")
+if [[ $source != "$3:" && $source != "$3:\\" ]] || [[ ,$opts, != *",$2,"* ]]; then
+    umount "$path"
+    exit 4
+fi

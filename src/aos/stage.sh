@@ -14,6 +14,7 @@ cp -al image/nix "$R/"
 test -x "$R$app/bin/linda"
 test -e "$R$pulse/lib/libpulse.so.0"
 install -Dm644 "$bundle/accessimind_panels.py" "$R$app/share/linda/globalPlugins/accessimind_panels.py"
+install -Dm644 "$src/reader/am_selection.py" "$R$app/share/linda/globalPlugins/am_selection.py"
 cat >"$R/usr/bin/accessimind-reader" <<END
 #!/bin/sh
 export LINDA_AUDIO_SINK=pulse
@@ -26,16 +27,16 @@ install -Dm644 "$src/common/nvda.ini" "$R/etc/skel/.config/linda/nvda.ini"
 install -Dm644 "$src/common/AccessiMind-OS.txt" "$R/etc/skel/Desktop/AccessiMind-OS.txt"
 install -Dm644 "$src/common/nvda.ini" "$R/etc/accessimind-reader/greeter/nvda.ini"
 cat >"$R/etc/os-release.new" <<END
-PRETTY_NAME="AccessiMind OS 1.4"
+PRETTY_NAME="AccessiMind OS 1.7.5"
 NAME="AccessiMind OS"
 ID=accessimind
 ID_LIKE=debian
-VERSION_ID="1.4"
+VERSION_ID="1.7.5"
 VERSION_CODENAME=trixie
 END
 mv -T "$R/etc/os-release.new" "$R/etc/os-release"
 echo accessimind-os-1 >"$R/etc/accessimind-release"
-echo 'AccessiMind OS 1.0' >"$R/etc/issue"
+echo 'AccessiMind OS 1.7.5' >"$R/etc/issue"
 cat >"$R/etc/apt/sources.list" <<END
 deb https://deb.debian.org/debian trixie main
 deb-src https://deb.debian.org/debian trixie main
@@ -58,6 +59,7 @@ case "$2" in
 app)
     bash "$src/access/access-install.sh" "$R" --wsl
     install -Dm755 "$src/panel/am-share" "$R/usr/local/sbin/am-share"
+    install -Dm755 "$src/panel/am-drive" "$R/usr/local/sbin/am-drive"
     for tool in am-broker am-desktop am-key am-stop; do install -Dm755 "$src/panel/session/$tool" "$R/usr/local/bin/$tool";done
     mkdir -p "$R/mnt/Shared" "$R/mnt/Windows"
     cat >"$R/etc/wsl.conf" <<END

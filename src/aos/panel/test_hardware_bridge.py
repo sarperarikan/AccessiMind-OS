@@ -43,10 +43,14 @@ class BridgeTest(unittest.TestCase):
         handler = windows.split("async void OpenHardware(", 1)[1].split("async void ApproveStore(", 1)[0]
         self.assertNotIn("MessageBox", handler)
         self.assertIn("ProcessStartInfo(uri)", handler)
-        self.assertIn("default: WriteCommand", handler)
+        self.assertIn('WriteCommand(prefix+"failed")', handler)
+        self.assertNotIn(b'computer', self.bridge.pages)
+        self.assertNotIn('OpenComputer(', handler)
+        self.assertIn('await Run(driveHelper+', handler)
         self.assertEqual(handler.count('uri="ms-settings:'),len(self.bridge.pages))
         for page in self.bridge.pages:
-            self.assertIn('case "'+page.decode()+'": uri="ms-settings:', windows)
+            target = '"ms-settings:'
+            self.assertIn('case "'+page.decode()+'": uri='+target, handler)
             for reply in ('ok', 'failed', 'denied', 'busy'):
                 peer = self.connect()
                 peer.sendall(page+b'\n')
@@ -54,8 +58,37 @@ class BridgeTest(unittest.TestCase):
                 self.bridge.reply(f'hardware-result {self.bridge.token} {reply}')
                 self.assertEqual(peer.recv(20), (reply+'\n').encode())
 
+    def test_drive_roots(self):
+        for request in [verb+letter for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' for verb in ('mount','eject')]:
+            peer = self.connect()
+            peer.sendall(f'{request}\n'.encode())
+            self.assertEqual(self.poll(), f'HARDWARE {self.bridge.token} {request}\n')
+            self.bridge.reply(f'hardware-result {self.bridge.token} drives W10=')
+            self.bridge.reply(f'hardware-result {self.bridge.token} ok')
+            self.assertEqual(peer.recv(20), b'ok\n')
+
+    def test_drive_listing(self):
+        for rows in ([], [dict(letter='C',label='Çığ\n"USB"',total=123,free=12)], [{'letter':'/'}], None):
+            peer = self.connect()
+            peer.sendall(b'drives\n')
+            self.assertEqual(self.poll(), f'HARDWARE {self.bridge.token} drives\n')
+            payload = base64.b64encode(json.dumps(rows, ensure_ascii=False).encode()).decode() if rows is not None else '!'
+            self.bridge.reply(f'hardware-result stale drives {payload}')
+            self.bridge.reply(f'hardware-result {self.bridge.token} drives {payload}')
+            reply = peer.recv(2048)
+            if rows is None or (rows and 'label' not in rows[0]):
+                self.assertEqual(reply,b'failed\n')
+            else:
+                self.assertEqual(reply.count(b'\n'),1)
+                self.assertEqual(json.loads(reply),rows)
+
     def test_reject(self):
-        for value in (b'other\n', b'wifi\nnetwork\n', b'\xff\n', b'x'*12):
+        for value in (b'driveC\n', b'mountc\n', b'mount\n', b'mountC:\n', b'mountC/..\n', b'ejectAA\n', b'mount1\n'):
+            peer = self.connect()
+            peer.sendall(value)
+            self.assertFalse(self.poll())
+            self.assertEqual(peer.recv(20), b'failed\n')
+        for value in (b'other\n', b'computer /\n', b'wifi\nnetwork\n', b'\xff\n', b'x'*12):
             peer = self.connect()
             peer.sendall(value)
             self.assertFalse(self.poll())

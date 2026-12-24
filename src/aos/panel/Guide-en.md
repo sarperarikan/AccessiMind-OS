@@ -1,4 +1,4 @@
-# AccessiMind OS 1.5 for Windows
+# AccessiMind OS 1.7.5 for Windows
 
 This package requires x64 Windows on Intel or AMD hardware, virtualization, WSL 2, WSLg and at least 22 GB free at first Linux startup. 
 

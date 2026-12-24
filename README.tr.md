@@ -9,6 +9,15 @@
 
 </div>
 
+## AccessiMind OS 1.7.5 · Bu Bilgisayar ve seçim duyuruları
+
+Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri bu değişiklikleri içermez.
+
+- Masaüstünden veya Başlat menüsünden Bu Bilgisayar’ı açın. Disk ve USB belleklerin adlarını, boş alanlarını ve kapasitelerini inceleyin. Sürücü işlemleri için Shift+F10’a basın.
+- Windows sürücülerini Linux içinde Caja ile açın. Bağlıyken Linux uygulamaları Windows hesabınızın izin verdiği dosyaları değiştirebilir veya silebilir. İşiniz bitince Shift+F10 ile Linux bağlantısını kesin.
+- Caja’da sol Alt ile Dosya, Düzen ve Görünüm menülerine ulaşın. Ctrl+2 ile liste görünümünde boyut ve değiştirilme tarihini inceleyin.
+- Ctrl+ok ile seçimi değiştirmeden gezinin. Ctrl+Boşluk ile seçimi değiştirin. Shift+ok ile seçim aralığını genişletirken veya daraltırken Reader öğe adını ve seçili öğe sayısını duyurur.
+
 ## AccessiMind OS 1.7.4 · TouchWiz
 
 USB için hibrit ISO’yu, taşınabilir Windows ZIP dosyasını veya Windows kurulum programını indirin. Sürümde parçaları indirip doğrulayan ve birleştiren araç bulunuyor. Windows kurulumu için aynı sürümün ZIP dosyasını kurulum programıyla aynı klasörde tutun.

@@ -29,7 +29,7 @@ def command_line(original, lang, choice):
 def display(lang, selected, note=""):
     tr = lang == "tr"
     lines = [
-        "\033[1;96mAccessiMind OS   /   1.7\033[0m", "",
+        "\033[1;96mAccessiMind OS   /   1.7.5\033[0m", "",
         "Nasıl başlamak istersiniz?" if tr else "How would you like to start?", ""
     ]
     for i, label in enumerate(LABELS[lang]):

@@ -2,9 +2,10 @@
 import os, selectors, sys, subprocess as sp, ctypes as c
 from pathlib import Path
 import base64, tempfile, time, signal
-import socket, secrets, struct
+import socket, secrets, struct, json
 
 class HardwareBridge:
+    roots = {verb+bytes([letter]) for verb in (b'mount', b'eject') for letter in range(65, 91)}
     pages = {b'wifi', b'network', b'bluetooth', b'display', b'sound', b'microphone', b'printers'}
     pending = None
     token = None
@@ -54,15 +55,38 @@ class HardwareBridge:
             if not data or self.token or len(self.buf) > 11:
                 self.finish('failed')
             elif b'\n' in self.buf:
-                if self.buf[:-1] not in self.pages or self.buf[-1:] != b'\n':
+                request = self.buf[:-1]
+                if self.buf[-1:] != b'\n' or not (request in self.pages or request in self.roots or request == b'drives'):
                     self.finish('failed')
                     return
                 self.token = secrets.token_hex(12)
-                self.deadline = time.monotonic() + 60
+                self.deadline = time.monotonic() + (6 if request == b'drives' else 60)
                 print('HARDWARE', self.token, self.buf[:-1].decode('ascii'))
 
     def reply(self, line):
         if self.pending and self.token:
+            prefix = f'hardware-result {self.token} drives '
+            if self.buf == b'drives\n' and line.startswith(prefix):
+                try:
+                    payload = line[len(prefix):]
+                    if len(payload) > 65536 or time.monotonic() >= self.deadline:
+                        raise ValueError()
+                    rows = json.loads(base64.b64decode(payload, validate=True).decode('utf-8'))
+                    if not isinstance(rows, list) or len(rows) > 26:
+                        raise ValueError()
+                    for row in rows:
+                        if (not isinstance(row, dict) or set(row) != {'letter','label','total','free'}
+                                or not isinstance(row['letter'], str) or len(row['letter']) != 1
+                                or not 'A' <= row['letter'] <= 'Z' or not isinstance(row['label'], str)
+                                or len(row['label']) > 256
+                                or any(type(row[k]) is not int or row[k] < 0 for k in ('total','free'))):
+                            raise ValueError()
+                    result = json.dumps(rows, ensure_ascii=False)
+                    result.encode('utf-8')
+                except (ValueError, RecursionError):
+                    result = 'failed'
+                self.finish(result)
+                return
             for result in ('ok', 'denied', 'failed', 'busy'):
                 if line == f'hardware-result {self.token} {result}':
                     self.finish(result if time.monotonic() < self.deadline else 'failed')
@@ -71,7 +95,7 @@ class HardwareBridge:
     @staticmethod
     def respond(peer, status):
         try:
-            peer.sendall((status+'\n').encode('ascii'))
+            peer.sendall((status+'\n').encode('utf-8'))
         except OSError:
             pass
         peer.close()

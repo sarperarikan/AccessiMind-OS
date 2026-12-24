@@ -163,6 +163,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
             "/.cache/accessimind-os/Xauthority /usr/bin/python3 -I -c \""+ApplyLayout.Replace("\r","")+"\" "+PanelLanguage.KeyboardLayout);
     }
     const string share="-d AccessiMind-OS --cd / -u root -e /usr/local/sbin/am-share optional ";
+    const string driveHelper="-d AccessiMind-OS --cd / -u root -e /usr/local/sbin/am-drive ";
     TextBox log=new TextBox{AccessibleName="Oturum durumu",ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Top,Height=135};
     FlowLayoutPanel controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,Padding=new Padding(8)};
     bool ready,hotkey,busy,starting=true,closing;
@@ -209,13 +210,50 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         BeginInvoke(new Action(()=>keyboard.Stop(true)));
     }
     bool storeRunning;
+    void OpenComputer(){
+        var explorer=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe");
+        using(Process.Start(new ProcessStartInfo(explorer,"shell:MyComputerFolder"){UseShellExecute=false})){}
+        Status(PanelLanguage.English?"This PC opened in Windows.":"Windows’ta Bu Bilgisayar açıldı.");
+    }
+    // Keep at most one outstanding probe per letter, even if a device stops responding.
+    readonly Task<object>[] probes=new Task<object>[26];
+    static object ProbeDrive(char letter){
+        try{
+            var drive=new DriveInfo(letter+@":\");
+            var type=drive.DriveType;
+            if((type!=DriveType.Fixed && type!=DriveType.Removable) || !drive.IsReady)return null;
+            return new {letter=letter.ToString(),label=drive.VolumeLabel,total=drive.TotalSize,free=drive.AvailableFreeSpace};
+        }catch(IOException){return null;}
+        catch(UnauthorizedAccessException){return null;}
+        catch(System.Security.SecurityException){return null;}
+    }
+    async Task<string> DriveRequest(string request){
+        bool listing=request=="drives";
+        var tasks=new System.Collections.Generic.List<Task<object>>();
+        foreach(var rootPath in Environment.GetLogicalDrives()){
+            char letter=rootPath[0];
+            if(letter<'A' || letter>'Z' || (!listing && request!="mount"+letter))continue;
+            int i=letter-'A';
+            if(probes[i]==null || probes[i].IsCompleted)probes[i]=Task.Run(()=>ProbeDrive(letter));
+            tasks.Add(probes[i]);
+        }
+        await Task.WhenAny(Task.WhenAll(tasks),Task.Delay(2000));
+        var rows=new System.Collections.Generic.List<object>();
+        foreach(var probe in tasks){
+            if(probe.Status==TaskStatus.RanToCompletion && probe.Result!=null)rows.Add(probe.Result);
+        }
+        if(!listing)return rows.Count==1?request[5].ToString():null;
+        var json=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(rows);
+        return "drives "+Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+    }
     async void OpenHardware(string line){
-        var match=System.Text.RegularExpressions.Regex.Match(line,@"\AHARDWARE ([a-f0-9]{24}) ([a-z]+)\z");
+        var match=System.Text.RegularExpressions.Regex.Match(line,@"\AHARDWARE ([a-f0-9]{24}) ([a-z]+|(?:mount|eject)[A-Z])\z");
         if(!match.Success || !ready || stopping)return;
         var prefix="hardware-result "+match.Groups[1].Value+" ";
         var en=PanelLanguage.English;
         string uri,label;
-        switch(match.Groups[2].Value){
+        var request=match.Groups[2].Value;
+        switch(request){
             case "wifi": uri="ms-settings:network-wifi";label="Wi-Fi";break;
             case "network": uri="ms-settings:network";label=en?"Network":"Ağ";break;
             case "bluetooth": uri="ms-settings:bluetooth";label="Bluetooth";break;
@@ -223,19 +261,34 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
             case "sound": uri="ms-settings:sound";label=en?"Sound":"Ses";break;
             case "microphone": uri="ms-settings:privacy-microphone";label=en?"Microphone permissions":"Mikrofon izinleri";break;
             case "printers": uri="ms-settings:printers";label=en?"Printers":"Yazıcılar";break;
-            default: WriteCommand(prefix+"failed");return;
+            default:
+                if(!System.Text.RegularExpressions.Regex.IsMatch(request,@"\A(?:drives|(?:mount|eject)[A-Z])\z")){
+                    WriteCommand(prefix+"failed");return;
+                }
+                uri=null;label=null;break;
         }
         if(busy || storeRunning){WriteCommand(prefix+"busy");return;}
         storeRunning=true;
         var channel=queue;
         var result="failed";
         try{
+            if(uri==null){
+                bool detach=request.StartsWith("eject",StringComparison.Ordinal);
+                var answer=detach?request[5].ToString():await DriveRequest(request);
+                if(answer==null || !ready || stopping || channel!=queue || IsDisposed)return;
+                if(request=="drives"){result=answer;return;}
+                if(!Account.Valid(user))return;
+                var mode=detach?"off":"rw";
+                await Run(driveHelper+user+" "+mode+" "+answer);
+                result="ok";
+                return;
+            }
             keyboard.Stop(true);
             await Task.Yield();
             if(!ready || stopping || channel!=queue || IsDisposed)return;
             using(Process.Start(new ProcessStartInfo(uri){UseShellExecute=true})){}
-            result="ok";
             Status(en?"Windows settings opened. "+label:"Windows ayarları açıldı. "+label);
+            result="ok";
         }catch(Exception ex){Status(ex.Message);}
         finally{
             storeRunning=false;
@@ -509,6 +562,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         ollamaButton=Add("Windows Ollama bağlantısını aç",ToggleOllama);
         navigation.Group=5;
         Add("Shared klasörünü aç",()=>{Process.Start(Path.Combine(root,"Shared"));return Task.FromResult(true);});
+        var computer=Add("Bu Bilgisayar",()=>{keyboard.Stop(true);OpenComputer();return Task.FromResult(true);});
         Add("Klasör paylaş (salt okunur)",()=>Folder(false));
         Add("Klasör paylaş (yazılabilir)",()=>Folder(true));
         Add("Paylaşımı kes",async ()=>{await Run(share+"off");Status(PanelLanguage.T("İsteğe bağlı paylaşım kapandı."));});
@@ -538,6 +592,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         Add("Kurulum ve kullanım",()=>{Process.Start(Path.Combine(root,"Kullanim.txt"));return Task.FromResult(true);});
 #endif
         refresh=PanelLanguage.Bind(this);
+        refresh+=()=>computer.Text=PanelLanguage.English?"This PC":"Bu Bilgisayar";
         ApplyLanguage();
         Shown+=(o,e)=>StartSession();
         FormClosing+=(o,e)=>{
@@ -553,7 +608,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
 #if PUBLIC_RELEASE
         Text=Text.Replace("AccessiMind OS "+(char)0x2022,"AccessiMind OS "+typeof(Desktop).Assembly.GetName().Version.ToString(3)+" "+(char)0x2022);
 #endif
-        Text=Text.Replace("AccessiMind OS •","AccessiMind OS 1.5 •");
+        Text=Text.Replace("AccessiMind OS •","AccessiMind OS 1.7.5 •");
         navigation.Translate();
         focus.Text=PanelLanguage.T("Linux masaüstü (")+Entry+")";
         log.AccessibleName=PanelLanguage.T("Oturum durumu");
@@ -659,6 +714,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
                 hotkey=false;controls.Enabled=false;
                 bool wasReady=ready;
                 ready=false;
+                if(wasReady && Account.Valid(user))try{await Run(driveHelper+user+" off all");}catch(Exception ex){Status(ex.Message);}
                 if(wasReady)try{await Run(share+"off");}catch(Exception ex){Status(ex.Message);}
                 starting=stopping=false;
                 if(closing){Close();return;}

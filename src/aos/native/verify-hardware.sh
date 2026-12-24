@@ -7,7 +7,7 @@ v=$(ls "$root/usr/lib/modules/" |sort -V |tail -1)
 test -s "$root/boot/vmlinuz-$v"
 chroot "$root" apt-get check
 test -z "$(chroot "$root" dpkg --audit)"
-for f in accessimind-hardware mate-control-center nm-connection-editor blueman-manager accessimind-install; do
+for f in accessimind-hardware mate-control-center nm-connection-editor blueman-manager accessimind-install accessimind-disks gnome-disks udisksctl; do
     test -x "$root/usr/bin/$f"
 done
 for f in accessimind-settings accessimind-hardware matecc; do

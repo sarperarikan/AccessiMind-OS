@@ -64,6 +64,11 @@ class Bar(Gtk.Window):
         self.first.set_always_show_image(True)
         self.first.set_name("start")
         self.first.connect("clicked",lambda *_: self.start())
+        self.first.connect("popup-menu",self.computer_menu)
+        self.first.connect("button-press-event",self.computer_menu)
+        self.first.get_accessible().set_description(t(
+            "Bu Bilgisayar seçenekleri için Shift+F10",
+            "Press Shift+F10 for This PC options"))
         self.row.pack_start(self.first,False,False,0)
         self.tasks=Gtk.Box(spacing=2,homogeneous=True)
         self.tasks.get_accessible().set_name(t("Görev çubuğu","Taskbar"))
@@ -98,6 +103,12 @@ class Bar(Gtk.Window):
         # keyboard-opened menu next to Start, just like a mouse click.
         x,y,_,_=self.bounds
         subprocess.Popen(["xdotool","mousemove",str(x+5),str(y+5),"key","alt+F1"],stdin=subprocess.DEVNULL)
+
+    def computer_menu(self,button,event=None):
+        if event is not None and not event.triggers_context_menu():
+            return False
+        subprocess.Popen(["/usr/local/bin/accessimind-computer","--menu"],stdin=subprocess.DEVNULL)
+        return True
 
     def desktop(self):
         self.screen.toggle_showing_desktop(True)
@@ -219,6 +230,19 @@ if __name__=="__main__":
     handle=open(os.path.join(GLib.get_user_runtime_dir(),"am-taskbar-"+os.getenv("DISPLAY",":0").replace("/","_")+".lock"),"a")
     try: fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError: sys.exit(0)
+    desktop=Gio.Settings.new("org.mate.caja.desktop")
+    if desktop.get_user_value("computer-icon-visible") is None:
+        desktop.set_boolean("computer-icon-visible",True)
+    if desktop.get_string("computer-icon-name") in ("","Bu Bilgisayar","This PC"):
+        desktop.set_string("computer-icon-name",t("Bu Bilgisayar","This PC"))
+    prefs=Gio.Settings.new("org.mate.caja.preferences")
+    columns=Gio.Settings.new("org.mate.caja.list-view")
+    if prefs.get_user_value("default-folder-viewer") is None:
+        prefs.set_string("default-folder-viewer","list-view")
+    for key in ("default-visible-columns","default-column-order"):
+        if columns.get_user_value(key) is None:
+            columns.set_strv(key,["name","date_modified","size","am_folder_size","type"])
+    Gio.Settings.sync()
     bar=Bar()
     layout()
     try: Gtk.main()

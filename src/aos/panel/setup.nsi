@@ -2,7 +2,7 @@ Unicode true
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "AccessiMind OS 1.5"
+Name "AccessiMind OS 1.7.5"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\AccessiMind OS"
 ShowInstDetails show
@@ -65,7 +65,7 @@ Section
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\AccessiMind OS.lnk" "$INSTDIR\AccessiMindOS.exe"
   WriteRegStr HKCU "${ARP}" "DisplayName" "AccessiMind OS"
-  WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.5"
+  WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.7.5"
   WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\AccessiMindOS.exe"
   WriteRegStr HKCU "${ARP}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegDWORD HKCU "${ARP}" "NoModify" 1

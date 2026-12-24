@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=This PC
+Name[tr]=Bu Bilgisayar
+Comment=Browse drives, USB storage and network locations
+Comment[tr]=Disklere, USB belleklere ve ağ konumlarına göz atın
+Exec=/usr/local/bin/accessimind-computer
+Icon=computer
+Categories=X-AccessiMind;
+OnlyShowIn=MATE;
