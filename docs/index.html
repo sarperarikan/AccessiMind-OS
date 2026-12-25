@@ -10,21 +10,41 @@
 <link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main"><a class="brand" href="index.html"><img src="assets/logo.png" alt="">AccessiMind OS</a>
-<div class="row"><a href="#reader">Reader</a><a href="#tours">Audio tours</a><a href="#apps">Apps</a><a href="#download">Download</a><a href="#release-notes">Release notes</a><a href="#updates">Updates</a><a href="#keys">Shortcuts</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="tr" href="tr.html">Türkçe</a></div></nav></header>
+<div class="row"><a href="#reader">Reader</a><a href="#demos">Demos</a><a href="#apps">Apps</a><a href="#download">Download</a><a href="#release-notes">Release notes</a><a href="#updates">Updates</a><a href="#keys">Shortcuts</a><a href="https://github.com/sarperarikan/AccessiMind-OS">GitHub</a><a lang="tr" href="tr.html">Türkçe</a></div></nav></header>
 <main id="main" tabindex="-1"><div class="hero"><div class="wrap split">
 <div><div class="eyebrow">Debian 13 · MATE · x86-64</div>
 <h1>A desktop you<br><span>can hear.</span></h1>
 <p>Start a Debian desktop from USB or open it inside Windows. AccessiMind Reader speaks in English and Turkish, with keyboard access to the apps and settings you use every day.</p>
-<div class="row actions"><a class="btn" href="#download">Choose your edition</a><a href="#tours">Hear a desktop tour</a></div></div>
+<div class="row actions"><a class="btn" href="#download">Choose your edition</a><a href="#demos">Narrated screen recordings</a></div></div>
 <div class="art"><img src="assets/logo.png" alt="A globe with the accessibility symbol between two speakers"></div>
 </div></div>
 <div class="wrap">
 <section class="player" id="listen"><div><h2>Hear the first announcement</h2><p>English installation preview · “Preparing Access Mind installation checks.”</p></div>
 <audio controls preload="metadata" aria-label="English startup announcement" src="assets/start-en.wav"><a href="assets/start-en.wav">WAV</a></audio></section>
 
-<section aria-labelledby="notifications-title">
+<section id="demos" aria-labelledby="demos-title">
+<small>AccessiMind OS 1.7.6 · Source preview</small>
+<h2 id="demos-title">Follow along at the keyboard</h2>
+<p>These screen recordings use sample calendar events in an isolated Linux session. Some steps are slowed down so you can follow the keys. Both videos have synthetic English narration and captions.</p>
+<div class="row"><a href="#tours">Hear the screen reader</a><a lang="tr" href="tr.html#demos">Türkçe demolar</a></div>
+<article class="demo" aria-labelledby="desktop-heading">
+<div><small>01 / 02 · 0:47</small><h3 id="desktop-heading">Taskbar and Start</h3><p>Move to the taskbar with Super+T, focus the notification area with Super+B and open Start with Super+Esc.</p>
+<audio controls preload="none" aria-label="Taskbar and Start · Audio narration" src="tours/desktop-en.mp3"></audio>
+<div class="row files"><a download href="tours/desktop-en.mp4" aria-label="Taskbar and Start · Download MP4">MP4</a><a download href="tours/desktop-en.mp3" aria-label="Taskbar and Start · Download MP3">MP3</a><a download href="tours/desktop-en.txt" aria-label="Taskbar and Start · Download TXT">TXT</a><a download href="tours/desktop-en.vtt" aria-label="Taskbar and Start · Download VTT">VTT</a></div></div>
+<video controls playsinline preload="none" poster="tours/desktop-en.jpg" aria-label="Taskbar and Start" src="tours/desktop-en.mp4"><track default kind="captions" srclang="en" label="English" src="tours/desktop-en.vtt"></video>
+<details><summary>Read the timed transcript · Taskbar and Start</summary><ol><li><b>00:00</b> We&#x27;re on the desktop. In Linux, the Windows key is called Super.</li><li><b>00:05</b> Hold Super and press T to move focus to the taskbar.</li><li><b>00:10</b> Use the arrow keys to browse open windows. Press Enter to switch to the one you select.</li><li><b>00:17</b> Now press Super plus B to reach the notification area. Focus moves to the sound button.</li><li><b>00:24</b> From here, use the right arrow to reach Wi-Fi and Bluetooth settings.</li><li><b>00:29</b> To open the Start menu, hold Super and press Escape.</li><li><b>00:34</b> Press Down to select a category. Right opens its submenu and Left takes you back.</li><li><b>00:41</b> Press Escape to close the menu. In the next tour we&#x27;ll manage notifications.</li></ol></details>
+</article>
+<article class="demo" aria-labelledby="focus-heading">
+<div><small>02 / 02 · 1:12</small><h3 id="focus-heading">Notifications and Focus mode</h3><p>Find a calendar reminder with Super+N. Open actions with Shift+F10, dismiss the reminder and read a new one in Focus mode.</p>
+<audio controls preload="none" aria-label="Notifications and Focus mode · Audio narration" src="tours/focus-en.mp3"></audio>
+<div class="row files"><a download href="tours/focus-en.mp4" aria-label="Notifications and Focus mode · Download MP4">MP4</a><a download href="tours/focus-en.mp3" aria-label="Notifications and Focus mode · Download MP3">MP3</a><a download href="tours/focus-en.txt" aria-label="Notifications and Focus mode · Download TXT">TXT</a><a download href="tours/focus-en.vtt" aria-label="Notifications and Focus mode · Download VTT">VTT</a></div></div>
+<video controls playsinline preload="none" poster="tours/focus-en.jpg" aria-label="Notifications and Focus mode" src="tours/focus-en.mp4"><track default kind="captions" srclang="en" label="English" src="tours/focus-en.vtt"></video>
+<details><summary>Read the timed transcript · Notifications and Focus mode</summary><ol><li><b>00:00</b> A calendar reminder titled Ankara has arrived. What if you missed the preview?</li><li><b>00:06</b> Hold the Windows key and press N. In Linux, this shortcut is called Super plus N.</li><li><b>00:13</b> The notification center is open. Use the arrows to review the sender and read status of each item.</li><li><b>00:20</b> Press Shift + F10 to open the actions menu for the selected notification.</li><li><b>00:26</b> Move down to the mute option. This time, press Escape to leave the menu without muting the app.</li><li><b>00:33</b> Press Delete to dismiss Ankara. The list is now empty, so focus moves to the Focus mode checkbox.</li><li><b>00:41</b> Press Space to turn on Focus mode. New notifications will appear in the list without a pop-up.</li><li><b>00:48</b> Press Escape to close the center. The Bursa meeting reminder arrives without displaying a preview.</li><li><b>00:55</b> Press Super plus N again. Bursa is in the list. Press Enter to read the meeting details.</li><li><b>01:03</b> Press Escape to return to the desktop. To restore previews, reopen the center, tab to Focus mode and press Space.</li></ol></details>
+</article>
+</section>
+<section id="release-notes" aria-labelledby="notifications-title">
 <h2 id="notifications-title">AccessiMind OS 1.7.6 · Notification center and keyboard shortcuts</h2>
-<p>Source preview. The 1.7.4 downloads below are for an earlier version.</p>
+<p>Source preview. The 1.7.4 downloads below are for an earlier version. <a href="https://github.com/sarperarikan/AccessiMind-OS/tree/36ad46c233afc441e1077d57c03ff89ec9c6604c/src/aos">Browse the 1.7.6 source</a>.</p>
 <ul>
 <li>On the Linux desktop, Super (Windows key) + T focuses the taskbar and Super+B focuses the notification area. Super+Esc opens Start and Super+N opens the notification center. Native ISO installations work independently of Windows.</li>
 <li>Browse with the arrow keys. Press Enter to open, Shift+F10 for actions or Delete to dismiss. Tab to Focus mode or application preferences. Focus mode hides previews. Up to 100 notifications are kept for the session.</li>
@@ -43,12 +63,12 @@
 </ul>
 </section>
 
-<section id="secure-boot" aria-labelledby="secure-title">
+<section id="download" aria-labelledby="secure-title"><span id="secure-boot"></span>
 <h2 id="secure-title">AccessiMind OS 1.7.4 · TouchWiz</h2>
 <p>Get the hybrid ISO for USB, the portable Windows ZIP or the Windows installer. The release includes a verified download and assembly tool. Windows setup needs the matching ZIP in the same folder.</p>
 <p><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-touchwiz-preview">OS downloads and instructions</a></p>
 </section>
-<section id="release-notes" aria-labelledby="release-heading">
+<section id="reader-notes" aria-labelledby="release-heading">
 <h2 id="release-heading">AccessiMind Reader 1.1.4 · TouchWiz</h2>
 <p>Open Preferences → Settings → TouchWiz or press Insert+Shift+Alt+J. Assign 15 gestures globally or per application. Help includes a five-section guide in English and Turkish.</p>
 <div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/reader-v1.1.4-touchwiz-preview">Standalone Linux builds</a> <a href="TouchWiz-en.html">TouchWiz user guide</a></div>
@@ -97,8 +117,8 @@
 <details><summary>Explore AI tools</summary><p>The AI menu offers shortcuts to ChatGPT and Gemini. In OpenDive, choose a provider before entering a task. Online services may require an account or an API key. Keep private information out of prompts.</p></details>
 <details><summary>Move between Windows and Linux</summary><p>In the Windows edition, press <kbd>Alt + Shift + G</kbd> to pass the keyboard to Linux. To return, hold the Windows key and Shift, then press G. The setup wizard lets you change both shortcuts.</p></details>
 </div></section>
-<section id="download"><small>Public preview</small>
-<h2>Two ways to get started</h2>
+<section id="archive"><small>Archive · Windows 1.5 and USB 1.4</small>
+<h2>Earlier versions</h2>
 <div class="cards">
 <article><small>Windows 1.5</small><h3>Stay inside Windows</h3>
 <p>Install the control panel or run the portable folder. Both use WSL 2 and WSLg. The wizard checks the prerequisites, then lets you choose Wi-Fi, keyboard layout and accessibility tools.</p>
@@ -117,7 +137,7 @@
 <p>Starting with 1.5.2, the panel checks GitHub on launch, verifies the release signature and applies newer compatible patches when you close it. Check manually with Alt+M → Help → Check for updates. Preview updates are included. Your Linux disk, settings and USB image stay unchanged.</p><a id="recent" href="https://github.com/sarperarikan/AccessiMind-OS/releases">All releases</a></section>
 <script src="releases.js" defer></script>
 <section id="keys" class="split"><div><small>Keyboard guide</small><h2>Find your way by touch</h2>
-<dl><div><dt><kbd>Super</kbd></dt><dd>Open the Start menu</dd></div><div><dt><kbd>F6</kbd></dt><dd>Cycle through the desktop, Start, apps and notifications</dd></div><div><dt><kbd>Insert + N</kbd></dt><dd>Open the reader menu</dd></div><div><dt><kbd>Alt + M</kbd></dt><dd>Focus the Windows control menu</dd></div><div><dt><kbd>Alt + Shift + G</kbd></dt><dd>Send keyboard input to Linux</dd></div><div><dt><kbd>Win + Shift + G</kbd></dt><dd>Return keyboard control to Windows</dd></div><div><dt><kbd>Insert + Alt + A</kbd></dt><dd>Manage reader add-ons</dd></div></dl></div>
+<dl><div><dt><kbd>Super + T</kbd></dt><dd>Taskbar (1.7.6)</dd></div><div><dt><kbd>Super + B</kbd></dt><dd>Notification area (1.7.6)</dd></div><div><dt><kbd>Super + Esc</kbd></dt><dd>Start menu (1.7.6)</dd></div><div><dt><kbd>Super + N</kbd></dt><dd>Notification center (1.7.6)</dd></div><div><dt><kbd>Super</kbd></dt><dd>Open the Start menu</dd></div><div><dt><kbd>F6</kbd></dt><dd>Cycle through the desktop, Start, apps and notifications</dd></div><div><dt><kbd>Insert + N</kbd></dt><dd>Open the reader menu</dd></div><div><dt><kbd>Alt + M</kbd></dt><dd>Focus the Windows control menu</dd></div><div><dt><kbd>Alt + Shift + G</kbd></dt><dd>Send keyboard input to Linux</dd></div><div><dt><kbd>Win + Shift + G</kbd></dt><dd>Return keyboard control to Windows</dd></div><div><dt><kbd>Insert + Alt + A</kbd></dt><dd>Manage reader add-ons</dd></div></dl></div>
 <div><img class="shot" src="assets/desktop-en.jpg" alt="Live desktop with the welcome window, Use now, Start installation and accessibility controls.">
 <p>Open Start → Accessibility for 2× to 12× magnification, contrast themes and reader settings.</p></div></section>
 <p>This preview does not include all Nix dependency sources. Third-party redistribution conditions have not all been verified. <a href="https://github.com/sarperarikan/AccessiMind-OS/blob/main/notices/nix-sources.md">Source coverage</a></p><section class="support"><h2>Help improve the next version</h2>

@@ -11,6 +11,8 @@
 
 ## AccessiMind OS 1.7.6 · Bildirim merkezi ve klavye kısayolları
 
+[Türkçe sesli ekran kayıtları](https://sarperarikan.github.io/AccessiMind-OS/tr.html#demos) · [English narrated demos](https://sarperarikan.github.io/AccessiMind-OS/index.html#demos)
+
 Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri önceki sürüme aittir.
 
 - Linux masaüstünde Super (Windows tuşu) ile T görev çubuğuna, B bildirim alanına gider. Super+Esc Başlat menüsünü, Super+N bildirim merkezini açar. ISO ile kurulumda Windows gerekmez.

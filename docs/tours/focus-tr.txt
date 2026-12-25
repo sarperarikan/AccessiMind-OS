@@ -1,0 +1,10 @@
+00:00  Takvimden Ankara başlıklı bir toplantı bildirimi geldi. Ön izlemeyi kaçırırsanız ne yapabilirsiniz?
+00:07  Windows tuşuyla birlikte N’ye basın. Linux’ta bu kısayola Super artı N diyoruz.
+00:13  Bildirim merkezi açıldı. Listede oklarla gezerken uygulama adını ve okunma durumunu kontrol edin.
+00:20  Seçili bildirimin işlem menüsü için Shift ile F10 tuşlarına birlikte basın.
+00:26  Aşağı okla sessize alma seçeneğine gelin. Bu kez seçmeden, Escape ile menüyü kapatacağız.
+00:33  Delete ile Ankara bildirimini silin. Liste boşaldığı için odak, Odak modu kutusuna geçti.
+00:40  Boşluk tuşuyla odak modunu açın. Yeni bildirimler ön izleme göstermeden listede birikecek.
+00:47  Escape ile kapatın. Şimdi Bursa toplantısının bildirimi geliyor. Ekranda ön izleme belirmiyor.
+00:55  Super ve N ile merkezi yeniden açın. Bursa bildirimi listede. Ayrıntılar için Enter’a basın.
+01:03  Escape ile masaüstüne dönün. Ön izlemeleri geri getirmek için merkezde Tab ile Odak moduna gidip Boşluk tuşuna basın.

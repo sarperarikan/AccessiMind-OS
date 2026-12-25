@@ -11,6 +11,8 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 ## AccessiMind OS 1.7.6 · Notification center and keyboard shortcuts
 
+[Türkçe sesli ekran kayıtları](https://sarperarikan.github.io/AccessiMind-OS/tr.html#demos) · [English narrated demos](https://sarperarikan.github.io/AccessiMind-OS/index.html#demos)
+
 Source preview. The 1.7.4 downloads below are for an earlier version.
 
 - On the Linux desktop, Super (Windows key) + T focuses the taskbar and Super+B focuses the notification area. Super+Esc opens Start and Super+N opens the notification center. Native ISO installations work independently of Windows.

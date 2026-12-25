@@ -1,0 +1,10 @@
+00:00  A calendar reminder titled Ankara has arrived. What if you missed the preview?
+00:06  Hold the Windows key and press N. In Linux, this shortcut is called Super plus N.
+00:13  The notification center is open. Use the arrows to review the sender and read status of each item.
+00:20  Press Shift + F10 to open the actions menu for the selected notification.
+00:26  Move down to the mute option. This time, press Escape to leave the menu without muting the app.
+00:33  Press Delete to dismiss Ankara. The list is now empty, so focus moves to the Focus mode checkbox.
+00:41  Press Space to turn on Focus mode. New notifications will appear in the list without a pop-up.
+00:48  Press Escape to close the center. The Bursa meeting reminder arrives without displaying a preview.
+00:55  Press Super plus N again. Bursa is in the list. Press Enter to read the meeting details.
+01:03  Press Escape to return to the desktop. To restore previews, reopen the center, tab to Focus mode and press Space.

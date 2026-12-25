@@ -6,7 +6,8 @@
     const response = await fetch('https://api.github.com/repos/' + project + '/releases?per_page=10', {credentials:'omit'});
     if (!response.ok) return;
     const releases = await response.json();
-    const latest = releases.find(r => !r.draft && /^v[0-9]+(\.[0-9]+){1,3}$/.test(r.tag_name));
+    const latest = releases.find(r => !r.draft && /^v[0-9]+(\.[0-9]+){1,3}$/.test(r.tag_name) &&
+      ['Panel-Installed.exe', 'Panel-Portable.exe'].every(name => r.assets?.some(asset => asset.name === name)));
     if (!latest) return;
     const tr = document.documentElement.lang === 'tr';
     const a = document.createElement('a');

@@ -1,0 +1,8 @@
+00:00  Masaüstündeyiz. Klavyedeki Windows tuşuna Linux’ta Super denir.
+00:05  Görev çubuğuna gitmek için Super tuşunu basılı tutup T’ye basın.
+00:10  Açık pencereler arasında ok tuşlarıyla gezinin. Seçtiğiniz pencereye geçmek için Enter’a basın.
+00:17  Şimdi Super ve B ile bildirim alanına geçin. Odak ses düğmesine gelir.
+00:23  Burada sağ okla kablosuz ağ ve Bluetooth ayarlarına ulaşabilirsiniz.
+00:28  Başlat menüsünü açmak için Super ile birlikte Escape tuşuna basın.
+00:33  Aşağı okla bir kategori seçin. Sağ ok alt menüyü açar, sol ok geri döner.
+00:39  Menüyü kapatmak için Escape tuşuna basın. Sıradaki turda bildirimleri yöneteceğiz.

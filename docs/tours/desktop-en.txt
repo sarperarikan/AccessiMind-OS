@@ -1,0 +1,8 @@
+00:00  We're on the desktop. In Linux, the Windows key is called Super.
+00:05  Hold Super and press T to move focus to the taskbar.
+00:10  Use the arrow keys to browse open windows. Press Enter to switch to the one you select.
+00:17  Now press Super plus B to reach the notification area. Focus moves to the sound button.
+00:24  From here, use the right arrow to reach Wi-Fi and Bluetooth settings.
+00:29  To open the Start menu, hold Super and press Escape.
+00:34  Press Down to select a category. Right opens its submenu and Left takes you back.
+00:41  Press Escape to close the menu. In the next tour we'll manage notifications.
