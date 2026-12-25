@@ -41,5 +41,13 @@ foreach ($key in 'GuiDisabled','Arch','WorkHeight','Version','Hypervisor','FreeB
     $p = Resolve-ReaderProfile $case
     Confirm-ProbeCase (!$p.Ready -and $p.Reasons.Count -eq 1) $key
 }
+Confirm-ProbeCase ((Get-ReaderDisplayMode @('RDP backend: use_gfxredir = 0','RDP backend: use_gfxredir = 1')) -eq 'shared') 'latest WSLg session'
+Confirm-ProbeCase ((Get-ReaderDisplayMode @('RDP backend: use_gfxredir = 0')) -eq 'copy') 'WSLg copy'
+Confirm-ProbeCase ((Get-ReaderDisplayMode @('missing')) -eq 'unknown') 'WSLg unknown'
+Confirm-ProbeCase (!(Test-ReaderDisplayRepair 'copy' $false $true)) 'leave running sessions alone'
+Confirm-ProbeCase (!(Test-ReaderDisplayRepair 'unknown' $true $true)) 'no repair on missing signal'
+Confirm-ProbeCase (!(Test-ReaderDisplayRepair 'copy' $true $false)) 'leave busy display alone'
+Confirm-ProbeCase (!(Test-ReaderDisplayRepair 'shared' $true $true)) 'no redundant refresh'
+Confirm-ProbeCase (Test-ReaderDisplayRepair 'copy' $true $true) 'one refresh on idle cold launch'
 Get-ReaderProfile -Root $PSScriptRoot | ConvertTo-Json
 

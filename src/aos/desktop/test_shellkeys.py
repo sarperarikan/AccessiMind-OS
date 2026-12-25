@@ -25,7 +25,7 @@ class KeyTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv('SHELLKEYS_PRIVATE') == '1', 'private Xvfb only')
     def test_x11(self):
         changes = []
-        keys = ShellKeys(changes.append, lambda: changes.append('start'))
+        keys = ShellKeys(changes.append, lambda: changes.append('tap'), changes.append)
         self.addCleanup(keys.close)
         def drain():
             end = time.monotonic() + .15
@@ -49,7 +49,19 @@ class KeyTests(unittest.TestCase):
         keys.d.sync()
         # xdotool implicitly adds Super_L when Super_R is specified by name.
         send('key', 'F6', 'shift+F6', '133', '134')
-        self.assertEqual(changes, [1, -1, 'start', 'start'])
+        self.assertEqual(changes, [1, -1, 'tap', 'tap'])
+        changes.clear()
+        send('key', 'Super_L+t', 'Super_L+b', 'Super_L+Escape', 'Super_L+n',
+             'Super_L+Shift+t', 'Super_L+Control+n', '133')
+        self.assertEqual(changes, ['tasks', 'tray', 'start', 'notifications', 'tap'])
+        changes.clear()
+        send('key', 'Caps_Lock', 'Num_Lock', 'Super_L+t', 'Super_L+b', 'Num_Lock', 'Caps_Lock')
+        self.assertEqual(changes, ['tasks', 'tray'])
+        changes.clear()
+        subprocess.run(['setxkbmap', '-layout', 'tr', '-variant', 'f'], check=True)
+        drain()
+        send('key', 'Super_L+t', 'Super_L+b', 'Super_L+n', 'Super_L+Escape')
+        self.assertEqual(changes, ['tasks', 'tray', 'notifications', 'start'])
 
 
 if __name__ == '__main__':

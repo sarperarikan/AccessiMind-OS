@@ -27,16 +27,16 @@ install -Dm644 "$src/common/nvda.ini" "$R/etc/skel/.config/linda/nvda.ini"
 install -Dm644 "$src/common/AccessiMind-OS.txt" "$R/etc/skel/Desktop/AccessiMind-OS.txt"
 install -Dm644 "$src/common/nvda.ini" "$R/etc/accessimind-reader/greeter/nvda.ini"
 cat >"$R/etc/os-release.new" <<END
-PRETTY_NAME="AccessiMind OS 1.7.5"
+PRETTY_NAME="AccessiMind OS 1.7.6"
 NAME="AccessiMind OS"
 ID=accessimind
 ID_LIKE=debian
-VERSION_ID="1.7.5"
+VERSION_ID="1.7.6"
 VERSION_CODENAME=trixie
 END
 mv -T "$R/etc/os-release.new" "$R/etc/os-release"
 echo accessimind-os-1 >"$R/etc/accessimind-release"
-echo 'AccessiMind OS 1.7.5' >"$R/etc/issue"
+echo 'AccessiMind OS 1.7.6' >"$R/etc/issue"
 cat >"$R/etc/apt/sources.list" <<END
 deb https://deb.debian.org/debian trixie main
 deb-src https://deb.debian.org/debian trixie main

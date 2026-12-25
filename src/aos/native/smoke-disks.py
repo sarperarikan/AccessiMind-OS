@@ -103,6 +103,12 @@ done
 echo AOS_DONE
 """
 
+if '--notifications' in sys.argv[2:]:
+    desktop_test = Path(__file__).with_name('probe-notifications.py').read_text()
+    PROBE = PROBE.replace('export LC_ALL=C.UTF-8',
+                          "timeout 70 python3 -u - <<'NOTIFICATIONS'\n" +
+                          desktop_test + "\nNOTIFICATIONS\nexport LC_ALL=C.UTF-8")
+
 iso = Path(sys.argv[1]).resolve(strict=True)
 if not iso.is_file() or iso.suffix.lower() != '.iso' or ',' in str(iso):
     raise SystemExit('Expected a regular ISO file')
@@ -177,7 +183,7 @@ cat > "$rootmnt/opt/aos-probe" <<'EOF'
                 # The spoken boot menu waits indefinitely. 1 selects the live desktop.
                 vm.stdin.write(b'sendkey 1\n')
                 vm.stdin.flush()
-        print(output[-1800:])
+        print(output[-4000:])
         if 'AOS_DONE' not in output or 'MISSING ' in output:
             raise SystemExit('Disk probe failed or timed out')
     finally:

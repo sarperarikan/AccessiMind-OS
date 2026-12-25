@@ -13,6 +13,7 @@ from Xlib import X, Xatom, display, error
 from shellkeys import ShellKeys
 from shelltray import Tray
 from shelllayout import layout
+from notifications import NotificationCenter
 
 tr = os.environ.get('LC_MESSAGES',os.environ.get('LANG','')).startswith('tr')
 def t(turkish,english):
@@ -56,7 +57,11 @@ class Bar(Gtk.Window):
         self.screen=Wnck.Screen.get_default()
         self.screen.force_update()
         self.x=display.Display()
-        self.keys=ShellKeys(self.cycle,self.start)
+        # Migrate the former terminal binding. Ctrl+Alt+T remains available.
+        bindings=Gio.Settings.new("org.mate.Marco.global-keybindings")
+        if bindings.get_string("run-command-4").lower() in ("<mod4>t","<super>t"):
+            bindings.set_string("run-command-4","disabled")
+            Gio.Settings.sync()
         self.row=Gtk.Box(spacing=3)
         self.add(self.row)
         self.first=Gtk.Button.new_with_label(t("Başlat","Start"))
@@ -81,6 +86,11 @@ class Bar(Gtk.Window):
         self.tray=Tray(tr)
         self.tray.get_accessible().set_name(t("Bildirim alanı","Notification area"))
         self.row.pack_start(self.tray,False,False,1)
+        self.center=NotificationCenter(self.tray,t)
+        self.previous_focus=None
+        self.center.window.connect("hide",self.restore_focus)
+        self.connect("destroy",lambda *_:self.center.stop())
+        self.keys=ShellKeys(self.cycle,self.start,self.shortcut)
         self.connect("key-press-event",self.key)
         self.connect("destroy",lambda *_: Gtk.main_quit())
         self.signature=None
@@ -97,6 +107,49 @@ class Bar(Gtk.Window):
     def once(self):
         self.update()
         return False
+
+    def shortcut(self,action):
+        if action=="notifications":
+            if not self.center.window.get_visible():
+                self.previous_focus=self.x.get_input_focus().focus
+            self.center.toggle()
+            return
+        self.center.hide()
+        if action=="start":
+            # Marco must receive Alt+F1 after the Super+Escape grab ends.
+            deadline=GLib.get_monotonic_time()+3000000
+            def released():
+                if GLib.get_monotonic_time()>deadline:
+                    return False
+                keys=self.keys.d.query_keymap()
+                if any(keys[k//8] & (1 << (k%8)) for k in
+                       self.keys.tap.supers | {self.keys.d.keysym_to_keycode(Gdk.KEY_Escape)}):
+                    return True
+                self.start()
+                return False
+            GLib.timeout_add(50,released)
+            return
+        group=self.areas()[1 if action=="tasks" else 2]
+        if group:
+            index=(group.index(self.get_focus())+1)%len(group) if self.is_active() and self.get_focus() in group else 0
+            self.focus_button(group[index])
+
+    def restore_focus(self,*_):
+        previous,self.previous_focus=self.previous_focus,None
+        # Marco sometimes parks focus on an unnamed proxy after hiding
+        # a skip-taskbar window. Do not displace a newly activated app.
+        def restore():
+            if self.center.window.get_visible() or self.is_active():
+                return False
+            active=self.screen.get_active_window()
+            if active and active.get_window_type()!=Wnck.WindowType.DESKTOP:
+                return False
+            if hasattr(previous,"set_input_focus"):
+                previous.set_input_focus(X.RevertToParent,X.CurrentTime,
+                                         onerror=error.CatchError())
+                self.x.flush()
+            return False
+        GLib.timeout_add(100,restore)
 
     def start(self):
         # MATE positions the application menu at the pointer. Put a

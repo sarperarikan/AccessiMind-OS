@@ -10,6 +10,7 @@ compositing-manager=false
 show-desktop='<Mod4>d'
 panel-run-dialog='<Mod4>r'
 run-command-terminal='<Control><Alt>t'
+run-command-4='disabled'
 run-command-10='<Alt><Mod4>o'
 run-command-11='<Mod4>F9'
 [org.mate.Marco.keybinding-commands]

@@ -45,6 +45,8 @@ def exercise(home):
         launch("pulseaudio","--daemonize=no","--exit-idle-time=-1","-n",
                "-L","module-native-protocol-unix","-L","module-null-sink")
         sp.run(["gsettings","set","org.mate.Marco.global-keybindings","show-desktop","<Mod4>d"],check=True)
+        if os.getenv("TEST_NOTIFICATIONS"):
+            sp.run(["gsettings","set","org.mate.Marco.global-keybindings","run-command-4","<Mod4>t"],check=True)
         launch("marco","--no-composite")
         launch("/usr/libexec/mate-settings-daemon")
         time.sleep(1)
@@ -65,6 +67,34 @@ def exercise(home):
                                "getwindowgeometry","%@"], text=True, capture_output=True)
                 print(name, data.stdout[:400], flush=True)
         expect(key("Insert+Tab"), desktop)
+        if dock and os.getenv("TEST_NOTIFICATIONS"):
+            cycle("Görev çubuğu" if tr else "Taskbar", "Super_L+t")
+            cycle("Ses" if tr else "Sound", "Super_L+b")
+            key("Super_L+Escape", .8)
+            expect(key("Down"), submenu)
+            key("Escape")
+            key("Escape")
+            def notify(summary):
+                sp.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
+                        "--object-path", "/org/freedesktop/Notifications", "--method",
+                        "org.freedesktop.Notifications.Notify", "Calendar", "0", "",
+                        summary, "Meeting", "[]", "{}", "0"], check=True)
+                time.sleep(.5)
+            notify("Ankara")
+            cycle("Ankara", "Super_L+n")
+            key("shift+F10")
+            expect(key("Down"), "Sessize al" if tr else "Mute")
+            key("Escape")
+            key("Delete")
+            expect(key("Insert+Tab"), "Odak modu" if tr else "Focus mode")
+            key("space")
+            key("Escape")
+            notify("Bursa")
+            cycle("Bursa", "Super_L+n")
+            key("Return")
+            key("Escape")
+            assert dock.poll() is None and not missing, missing
+            return
         cycle("Başlat" if tr else "Start")
         cycle("Görev çubuğu" if tr else "Taskbar")
         cycle("Ses" if tr else "Sound")
@@ -151,6 +181,7 @@ def test_desktop(lang, baseline):
         env = dict(HOME=folder, XDG_RUNTIME_DIR=folder, LANG=lang, ACCESSIBILITY_ENABLED="1",
                    XDG_CURRENT_DESKTOP="MATE", DESKTOP_SESSION="mate", NO_AT_BRIDGE="0",
                    PATH="/usr/local/bin:/usr/bin:/bin", PULSE_SERVER="unix:"+folder+"/pulse/native",
+                   TEST_NOTIFICATIONS=os.getenv("TEST_NOTIFICATIONS",""),
                    PRIVATE_DOCK=folder, BASELINE="1" if baseline else "")
         result = sp.run(["xvfb-run","-a","dbus-run-session","--","python3",str(Path(__file__).resolve())],
                         cwd=folder, env=env, stderr=sp.PIPE, timeout=100)

@@ -9,6 +9,15 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 </div>
 
+## AccessiMind OS 1.7.6 · Notification center and keyboard shortcuts
+
+Source preview. The 1.7.4 downloads below are for an earlier version.
+
+- On the Linux desktop, Super (Windows key) + T focuses the taskbar and Super+B focuses the notification area. Super+Esc opens Start and Super+N opens the notification center. Native ISO installations work independently of Windows.
+- Browse with the arrow keys. Press Enter to open, Shift+F10 for actions or Delete to dismiss. Tab to Focus mode or application preferences. Focus mode hides previews. Up to 100 notifications are kept for the session.
+- Airplane mode controls supported wireless devices on native Linux and may require authorization. On WSL it opens Windows settings.
+- Press Alt+Shift+G in the Windows panel to switch to Linux. Startup checks WSLg graphics acceleration. See the 1.7.5 section for This PC and selection announcements.
+
 ## AccessiMind OS 1.7.5 · This PC and selection announcements
 
 Source preview. The 1.7.4 downloads below do not include these changes.

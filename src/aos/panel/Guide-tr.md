@@ -1,6 +1,14 @@
-# Windows için AccessiMind OS 1.7.5
+# Windows için AccessiMind OS 1.7.6
 
 Bu paket için 64 bit Intel veya AMD işlemcili Windows, WSL 2, WSLg, etkin sanallaştırma ve ilk Linux hazırlığında en az 22 GB boş alan gerekir. 
+
+## AccessiMind OS 1.7.6 · Bildirim merkezi ve klavye kısayolları
+
+Linux masaüstünde Super (Windows tuşu) ile T görev çubuğuna, B bildirim alanına gider. Super+Esc Başlat menüsünü, Super+N bildirim merkezini açar. ISO ile kurulumda Windows gerekmez.
+
+Bildirimlerde oklarla gezinin. Enter ile açın, Shift+F10 ile yönetin, Delete ile silin. Tab ile Odak moduna ve uygulama ayarlarına geçin. Odak modu ön izlemeleri gizler. Oturum boyunca en fazla 100 bildirim tutulur.
+
+Uçak modu fiziksel Linux sisteminde desteklenen kablosuz aygıtları yönetir ve yetkilendirme isteyebilir. WSL’de Windows ayarlarını açar.
 
 ## Otomatik WSL denetimi
 

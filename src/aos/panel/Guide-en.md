@@ -1,6 +1,14 @@
-# AccessiMind OS 1.7.5 for Windows
+# AccessiMind OS 1.7.6 for Windows
 
 This package requires x64 Windows on Intel or AMD hardware, virtualization, WSL 2, WSLg and at least 22 GB free at first Linux startup. 
+
+## AccessiMind OS 1.7.6 · Notification center and keyboard shortcuts
+
+On the Linux desktop, Super (Windows key) + T focuses the taskbar and Super+B focuses the notification area. Super+Esc opens Start and Super+N opens the notification center. Native ISO installations work independently of Windows.
+
+Browse with the arrow keys. Press Enter to open, Shift+F10 for actions or Delete to dismiss. Tab to Focus mode or application preferences. Focus mode hides previews. Up to 100 notifications are kept for the session.
+
+Airplane mode controls supported wireless devices on native Linux and may require authorization. On WSL it opens Windows settings.
 
 ## Automatic WSL checks
 

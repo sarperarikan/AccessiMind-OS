@@ -9,6 +9,15 @@
 
 </div>
 
+## AccessiMind OS 1.7.6 · Bildirim merkezi ve klavye kısayolları
+
+Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri önceki sürüme aittir.
+
+- Linux masaüstünde Super (Windows tuşu) ile T görev çubuğuna, B bildirim alanına gider. Super+Esc Başlat menüsünü, Super+N bildirim merkezini açar. ISO ile kurulumda Windows gerekmez.
+- Bildirimlerde oklarla gezinin. Enter ile açın, Shift+F10 ile yönetin, Delete ile silin. Tab ile Odak moduna ve uygulama ayarlarına geçin. Odak modu ön izlemeleri gizler. Oturum boyunca en fazla 100 bildirim tutulur.
+- Uçak modu fiziksel Linux sisteminde desteklenen kablosuz aygıtları yönetir ve yetkilendirme isteyebilir. WSL’de Windows ayarlarını açar.
+- Windows panelinden Alt+Shift+G ile Linux’a geçin. Başlangıçta WSLg grafik hızlandırması denetlenir. Bu Bilgisayar ve seçim duyurularının kullanımı aşağıdaki 1.7.5 bölümündedir.
+
 ## AccessiMind OS 1.7.5 · Bu Bilgisayar ve seçim duyuruları
 
 Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri bu değişiklikleri içermez.

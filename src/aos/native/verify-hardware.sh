@@ -7,6 +7,14 @@ v=$(ls "$root/usr/lib/modules/" |sort -V |tail -1)
 test -s "$root/boot/vmlinuz-$v"
 chroot "$root" apt-get check
 test -z "$(chroot "$root" dpkg --audit)"
+test -x "$root/usr/lib/accessimind-desktop/accessimind-taskbar"
+for module in shellkeys shelltray notification_service notifications flightmode; do
+    test -s "$root/usr/lib/accessimind-desktop/$module.py"
+done
+for entry in etc/xdg/autostart/accessimind-taskbar.desktop usr/local/share/dbus-1/services/org.freedesktop.Notifications.service; do
+    grep -qx 'Exec=/usr/lib/accessimind-desktop/accessimind-taskbar' "$root/$entry"
+done
+chroot "$root" /bin/sh -c 'command -v rfkill && command -v pkexec && command -v xdotool'
 for f in accessimind-hardware mate-control-center nm-connection-editor blueman-manager accessimind-install accessimind-disks gnome-disks udisksctl; do
     test -x "$root/usr/bin/$f"
 done

@@ -255,6 +255,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
         var request=match.Groups[2].Value;
         switch(request){
             case "wifi": uri="ms-settings:network-wifi";label="Wi-Fi";break;
+            case "airplane": uri="ms-settings:network-airplanemode";label=en?"Airplane mode":"Uçak modu";break;
             case "network": uri="ms-settings:network";label=en?"Network":"Ağ";break;
             case "bluetooth": uri="ms-settings:bluetooth";label="Bluetooth";break;
             case "display": uri="ms-settings:display";label=en?"Display":"Ekran";break;
@@ -608,7 +609,7 @@ if current.get('layout','').strip()!=layout or current.get('variant','').strip()
 #if PUBLIC_RELEASE
         Text=Text.Replace("AccessiMind OS "+(char)0x2022,"AccessiMind OS "+typeof(Desktop).Assembly.GetName().Version.ToString(3)+" "+(char)0x2022);
 #endif
-        Text=Text.Replace("AccessiMind OS •","AccessiMind OS 1.7.5 •");
+        Text=Text.Replace("AccessiMind OS •","AccessiMind OS 1.7.6 •");
         navigation.Translate();
         focus.Text=PanelLanguage.T("Linux masaüstü (")+Entry+")";
         log.AccessibleName=PanelLanguage.T("Oturum durumu");

@@ -40,7 +40,7 @@ sed -i -E '/^  - (sources-media|sources-media-unmount|sources-final|bootloader-c
 grep -qx 'prompt-install: true' etc/calamares/settings.conf
 grep -qx '  - bootloader' etc/calamares/settings.conf
 sed -i 's/^installEFIFallback:.*/installEFIFallback: false/' etc/calamares/modules/bootloader.conf
-sed -i -E 's/^([ ]+(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName):).*/\1 AccessiMind OS/;s/^([ ]+(version|shortVersion):).*/\1 "1.7.5"/;/^    (productUrl|supportUrl|knownIssuesUrl|releaseNotesUrl|donateUrl):/d;/^slideshow(API)?:/d' etc/calamares/branding/debian/branding.desc
+sed -i -E 's/^([ ]+(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName):).*/\1 AccessiMind OS/;s/^([ ]+(version|shortVersion):).*/\1 "1.7.6"/;/^    (productUrl|supportUrl|knownIssuesUrl|releaseNotesUrl|donateUrl):/d;/^slideshow(API)?:/d' etc/calamares/branding/debian/branding.desc
 sed -i -E 's/^(show[A-Za-z]+Url:).*/\1 false/' etc/calamares/modules/welcome.conf
 # The Debian installer package removes this live-only launcher on the target.
 grep -q calamares-settings-debian etc/calamares/modules/packages.conf

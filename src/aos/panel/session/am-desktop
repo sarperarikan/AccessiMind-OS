@@ -24,6 +24,64 @@ def profile(requested, cpus, memory):
     return levels[min(levels.index(requested), capacity)]
 
 
+# Run the driver in a separate process. A broken driver must not take down
+# the desktop or Reader. Test a pixel in a private framebuffer, not on screen.
+GL_PROBE = """
+import ctypes as c
+import gi
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk
+ctx = Gdk.get_default_root_window().create_gl_context()
+ctx.realize()
+ctx.make_current()
+gl = c.CDLL("libGL.so.1")
+gl.glGetString.restype = c.c_char_p
+renderer = gl.glGetString(0x1F01)
+fb, rb = c.c_uint(), c.c_uint()
+gl.glGenFramebuffers(1, c.byref(fb))
+gl.glBindFramebuffer(0x8D40, fb)
+gl.glGenRenderbuffers(1, c.byref(rb))
+gl.glBindRenderbuffer(0x8D41, rb)
+gl.glRenderbufferStorage(0x8D41, 0x8058, 1, 1)
+gl.glFramebufferRenderbuffer(0x8D40, 0x8CE0, 0x8D41, rb)
+gl.glClearColor(*map(c.c_float, (0, 1, 0, 1)))
+gl.glClear(0x4000)
+pixel = (c.c_ubyte * 4)()
+gl.glReadPixels(0, 0, 1, 1, 0x1908, 0x1401, pixel)
+if gl.glGetError() or tuple(pixel) != (0, 255, 0, 255):
+    raise SystemExit(1)
+print(renderer.decode("ascii", "replace"))
+"""
+
+
+def configure_graphics(env, dxg):
+    if not dxg or any(k in env for k in (
+            "GALLIUM_DRIVER", "LIBGL_ALWAYS_SOFTWARE", "MESA_LOADER_DRIVER_OVERRIDE")):
+        return "standard"
+
+    def renderer(options):
+        try:
+            return sp.check_output(
+                ["/usr/bin/python3", "-I", "-c", GL_PROBE], env=options,
+                stderr=sp.DEVNULL, timeout=3, text=True).strip().lower()
+        except (OSError, sp.SubprocessError, UnicodeError):
+            return ""
+
+    def hardware(name):
+        return name and not any(s in name for s in (
+            "llvmpipe", "softpipe", "swrast", "software", "basic render", "warp"))
+
+    current = renderer(dict(env))
+    if hardware(current):
+        return "native"
+    if current:
+        candidate = renderer(dict(env, GALLIUM_DRIVER="d3d12"))
+        if candidate.startswith("d3d12 (") and hardware(candidate):
+            env["GALLIUM_DRIVER"] = "d3d12"
+            return "d3d12"
+    return "standard"
+
+
 def stop():
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as control:
         try:
@@ -138,6 +196,15 @@ def run(args):
         keymap, variant = {"tr": ("tr", ""), "tr:f": ("tr", "f"), "us": ("us", "")}[layout]
         if not call("setxkbmap", "-layout", keymap, "-variant", variant):
             sys.exit(t("Klavye düzeni uygulanamadı.", "Could not apply keyboard layout."))
+        # Probe the actual nested display before starting MATE or applications.
+        # Leave Xephyr's fast 2D path and the host's settings untouched.
+        graphics = configure_graphics(os.environ, os.access("/dev/dxg", os.R_OK | os.W_OK))
+        if graphics == "d3d12" and shutil.which("dbus-update-activation-environment"):
+            try:
+                call("dbus-update-activation-environment", "GALLIUM_DRIVER")
+            except (OSError, sp.TimeoutExpired):
+                pass
+        print("GRAPHICS " + graphics, flush=True)
         use_reader = os.getenv("AM_BOOT_READER", "1") != "0"
         # Preserve unrelated preferences. Avoid duplicate keyboard bindings.
         for schema, key, value in [
@@ -162,6 +229,12 @@ def run(args):
                         "/org/a11y/bus", "org.freedesktop.DBus.Properties.Set",
                         "string:org.a11y.Status", "string:" + key, "variant:boolean:" + str(key == "IsEnabled" or use_reader).lower()):
                 sys.exit(t("Erişilebilirlik veri yolu açılamadı.", "Could not open accessibility bus."))
+        # Release the old terminal shortcut before Marco grabs Super+T.
+        schema = "org.mate.Marco.global-keybindings"
+        binding = sp.run(["gsettings", "get", schema, "run-command-4"],
+                         stdout=sp.PIPE, text=True).stdout.strip().strip("'").lower()
+        if binding in ("<mod4>t", "<super>t"):
+            call("gsettings", "set", schema, "run-command-4", "disabled")
         wm = launch("marco", "--no-composite")
         wait(.4)
         launch("/usr/libexec/mate-settings-daemon")

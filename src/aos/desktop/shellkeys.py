@@ -33,9 +33,14 @@ class SuperTap:
 
 
 class ShellKeys:
-    def __init__(self, cycle, start):
+    shortcuts = {XK.XK_t: 'tasks', XK.XK_b: 'tray', XK.XK_Escape: 'start',
+                 XK.XK_n: 'notifications'}
+
+    def __init__(self, cycle, start, shortcut=None):
         self.cycle = cycle
         self.start = start
+        self.shortcut = shortcut
+        self.grabs = {}
         self.d = display.Display()
         self.root = self.d.screen().root
         self.windows = set()
@@ -55,11 +60,37 @@ class ShellKeys:
         mask = (xi.RawKeyPressMask | xi.RawKeyReleaseMask |
                 xi.RawButtonPressMask | xi.RawButtonReleaseMask)
         self.root.xinput_select_events([(xi.AllMasterDevices, mask)])
+        self._bind_shortcuts()
         self._refresh()
         self.watch_proxy()
         self.source = GLib.io_add_watch(self.d.fileno(), GLib.PRIORITY_DEFAULT,
                                         GLib.IO_IN, self._events)
         GLib.idle_add(self._drain)
+
+    def _bind_shortcuts(self):
+        if self.shortcut is None:
+            return
+        modifiers = self.d.get_modifier_mapping()
+        locks = {0, X.LockMask}
+        for index, codes in enumerate(modifiers):
+            if any(code and self.d.keycode_to_keysym(code, 0) in
+                   (XK.XK_Num_Lock, XK.XK_Scroll_Lock) for code in codes):
+                locks |= {mask | (1 << index) for mask in locks}
+        # Resolve letters in the active keymap (including Turkish F), never
+        # physical US key positions. Leave other modifiers to applications.
+        wanted = {}
+        for sym, action in self.shortcuts.items():
+            code = self.d.keysym_to_keycode(sym)
+            if code:
+                for mask in locks:
+                    wanted[code, X.Mod4Mask | mask] = action
+        for code, mask in self.grabs.keys() - wanted.keys():
+            self.root.ungrab_key(code, mask)
+        for code, mask in wanted.keys() - self.grabs.keys():
+            self.root.grab_key(code, mask, False, X.GrabModeAsync, X.GrabModeAsync,
+                               onerror=error.CatchError(error.BadAccess))
+        self.grabs = wanted
+        self.d.flush()
 
     def watch_dock(self, xid):
         if xid and xid != self.root.id and xid not in self.windows:
@@ -110,14 +141,28 @@ class ShellKeys:
     def _drain(self):
         while self.d and self.d.pending_events():
             event = self.d.next_event()
-            if event.type == X.PropertyNotify and event.atom == self.clients:
+            if event.type == X.MappingNotify and event.request in (X.MappingKeyboard, X.MappingModifier):
+                self.d.refresh_keyboard_mapping(event)
+                self.tap.supers = {self.d.keysym_to_keycode(sym) for sym in
+                                   (XK.XK_Super_L, XK.XK_Super_R)}
+                self._bind_shortcuts()
+            elif event.type == X.PropertyNotify and event.atom == self.clients:
                 self._refresh()
             elif event.type == X.PropertyNotify and event.atom == self.active:
                 GLib.timeout_add(60, self.watch_proxy)
             elif event.type == X.DestroyNotify:
                 self.windows.discard(event.window.id)
+            elif event.type == X.KeyRelease:
+                # Our own passive grabs can suppress XI raw releases. Keep
+                # SuperTap's held bitmap accurate in either release order.
+                self.tap.update(xi.RawKeyRelease, event.detail, event.time)
             elif event.type == X.KeyPress and event.detail == self.f6:
                 self.cycle(-1 if event.state & X.ShiftMask else 1)
+            elif event.type == X.KeyPress:
+                action = self.grabs.get((event.detail, event.state & 0xff))
+                if action:
+                    self.tap.pending = None
+                    self.shortcut(action)
             elif event.type == ge.GenericEventCode and event.extension == self.opcode:
                 # XI_RawEvent after the generic event header, native byte order.
                 timestamp, code = struct.unpack_from('=II', event.data, 2)

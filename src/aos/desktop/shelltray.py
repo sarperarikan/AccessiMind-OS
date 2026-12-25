@@ -13,7 +13,7 @@ from gi.repository import GLib, Gtk, Gdk
 
 
 def request(path, page):
-    if page not in ("wifi", "bluetooth", "sound", "microphone", "network"):
+    if page not in ("wifi", "bluetooth", "sound", "microphone", "network", "airplane"):
         raise ValueError(page)
     with socket.socket(socket.AF_UNIX) as peer:
         peer.settimeout(5)
@@ -68,7 +68,7 @@ class Tray(Gtk.Box):
         self._acting = False
         self._battery_present = False
         self.path = Path.home() / ".cache/accessimind-os/hardware.sock"
-        self._host = bool(os.environ.get("WSL_DISTRO_NAME") or os.environ.get("AM_READER_PULSE"))
+        self._host = bool(os.environ.get("AM_READER_PULSE") and self.path.is_socket())
         self.get_accessible().set_name(self.t("Bildirim alanı", "Notification area"))
         self.sound = self._button("audio-volume-high", "—", self.t("Ses", "Sound"), self._audio)
         self.wifi = self._button("network-wireless", "Wi-Fi", self.t("Wi-Fi ayarları", "Wi-Fi settings"),
@@ -89,7 +89,7 @@ class Tray(Gtk.Box):
     @property
     def buttons(self):
         return [self.sound, self.wifi, self.bluetooth] + (
-            [self.battery] if self._battery_present else []) + [self.clock]
+            [self.battery] if self._battery_present else []) + [self.clock] + getattr(self, "extra", [])
 
     def t(self, tr, en):
         return tr if self.tr else en
@@ -181,7 +181,7 @@ class Tray(Gtk.Box):
 
     def _open(self, command, page=None):
         def worker():
-            if page and (self._host or self.path.is_socket()):
+            if page and self._host:
                 request(self.path, page)
             else:
                 launch(command)

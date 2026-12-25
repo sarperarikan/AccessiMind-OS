@@ -152,3 +152,17 @@ function Get-ReaderProfile {
     Resolve-ReaderProfile -Facts $facts -Installed:$Installed
 }
 
+function Get-ReaderDisplayMode([string[]]$Lines) {
+    $mode = 'unknown'
+    foreach ($line in $Lines) {
+        if ($line -match 'RDP backend: use_gfxredir\s*=\s*([01])\s*$') {
+            $mode = if ($Matches[1] -eq '1') { 'shared' } else { 'copy' }
+        }
+    }
+    return $mode
+}
+
+function Test-ReaderDisplayRepair([string]$Mode, [bool]$Cold, [bool]$IdleDisplay) {
+    return $Cold -and $IdleDisplay -and $Mode -eq 'copy'
+}
+

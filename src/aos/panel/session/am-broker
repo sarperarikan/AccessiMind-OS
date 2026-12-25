@@ -6,7 +6,7 @@ import socket, secrets, struct, json
 
 class HardwareBridge:
     roots = {verb+bytes([letter]) for verb in (b'mount', b'eject') for letter in range(65, 91)}
-    pages = {b'wifi', b'network', b'bluetooth', b'display', b'sound', b'microphone', b'printers'}
+    pages = {b'wifi', b'network', b'airplane', b'bluetooth', b'display', b'sound', b'microphone', b'printers'}
     pending = None
     token = None
 
