@@ -13,14 +13,14 @@
 
 [Türkçe sesli ekran kayıtları](https://sarperarikan.github.io/AccessiMind-OS/tr.html#demos) · [English narrated demos](https://sarperarikan.github.io/AccessiMind-OS/index.html#demos)
 
-Personal sürümü IBM ECI ses bileşenlerini ve 11 eklenti dizinini içerir.
+AccessiMind OS 1.7.6, IBM ECI ses bileşenlerini ve 11 eklenti dizinini içerir.
 
-[İndirme aracı (get-personal.py)](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-personal.py) · [Paketler ve kurulum kılavuzu](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview) · [SHA-256](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt)
+[İndirme aracı (get-accessimind.py)](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-accessimind.py) · [Paketler ve kurulum kılavuzu](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview) · [SHA-256](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS-1.7.6.txt)
 
 İndirme aracını boş bir klasöre kaydedin. Python 3.9 veya üzeriyle o klasörde aşağıdaki komutlardan birini çalıştırın. Araç parçaları indirir, SHA-256 değerlerini doğrular ve birleştirir.
 
-- Linux ISO ve canlı USB — `python get-personal.py iso`
-- Windows ZIP ve kurulum EXE’si — `python get-personal.py windows`
+- Linux ISO ve canlı USB — `python get-accessimind.py iso`
+- Windows ZIP ve kurulum EXE’si — `python get-accessimind.py windows`
 
 Kurulum için ZIP ve EXE dosyalarını adlarını değiştirmeden aynı klasörde tutun. Taşınabilir kullanımda ZIP’i yeni bir klasöre açın. Kurucu imzasızdır. Eski yerel 1.7.6 dosyalarını bu sürümle karıştırmayın. Bu sürüm 1.7.5’ten ayrı bir WSL kaydı kullanır. Yerel 1.7.6’yı daha önce başlattıysanız aynı kayıt yeniden kullanılabilir. Yeni klasöre çıkarmak mevcut Linux ortamını güncellemez. Önce verilerinizi yedekleyin ve hangi ortamın açıldığını kontrol edin.
 
@@ -31,7 +31,7 @@ Kurulum için ZIP ve EXE dosyalarını adlarını değiştirmeden aynı klasörd
 
 ## AccessiMind OS 1.7.5 · Bu Bilgisayar ve seçim duyuruları
 
-Bu özellikler 1.7.6 Personal sürümünde de bulunur.
+Bu özellikler 1.7.6 sürümünde de bulunur.
 
 - Masaüstünden veya Başlat menüsünden Bu Bilgisayar’ı açın. Disk ve USB belleklerin adlarını, boş alanlarını ve kapasitelerini inceleyin. Sürücü işlemleri için Shift+F10’a basın.
 - Windows sürücülerini Linux içinde Caja ile açın. Bağlıyken Linux uygulamaları Windows hesabınızın izin verdiği dosyaları değiştirebilir veya silebilir. İşiniz bitince Shift+F10 ile Linux bağlantısını kesin.

@@ -13,14 +13,14 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 [Türkçe sesli ekran kayıtları](https://sarperarikan.github.io/AccessiMind-OS/tr.html#demos) · [English narrated demos](https://sarperarikan.github.io/AccessiMind-OS/index.html#demos)
 
-The Personal edition includes IBM ECI voice components and eleven add-on directories.
+AccessiMind OS 1.7.6 includes IBM ECI voice components and eleven add-on directories.
 
-[Downloader (get-personal.py)](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-personal.py) · [Packages and setup guide](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview) · [SHA-256](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt)
+[Downloader (get-accessimind.py)](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-accessimind.py) · [Packages and setup guide](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview) · [SHA-256](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS-1.7.6.txt)
 
 Save the downloader in an empty folder. Run one of these commands there using Python 3.9 or newer. The tool downloads the parts, verifies SHA-256 checksums and joins the files.
 
-- Linux ISO and live USB — `python get-personal.py iso`
-- Windows ZIP and setup EXE — `python get-personal.py windows`
+- Linux ISO and live USB — `python get-accessimind.py iso`
+- Windows ZIP and setup EXE — `python get-accessimind.py windows`
 
 For setup, keep the ZIP and EXE in the same folder with their original names. For portable use, extract the ZIP to a new folder. The installer is unsigned. Keep earlier local 1.7.6 files separate. The WSL registration is separate from 1.7.5. If you already launched a local 1.7.6 build, its registration may be reused. Extracting to a new folder does not update that Linux environment. Back up your files first and check which environment opens.
 
@@ -31,7 +31,7 @@ For setup, keep the ZIP and EXE in the same folder with their original names. Fo
 
 ## AccessiMind OS 1.7.5 · This PC and selection announcements
 
-These features are also included in 1.7.6 Personal.
+These features are also included in 1.7.6.
 
 - Open This PC from the desktop or Start menu. Check disk and USB drive names, available space and capacity. Press Shift+F10 for drive actions.
 - Open Windows drives in Caja inside Linux. While connected, Linux apps can modify or delete files within your Windows permissions. Use Shift+F10 to disconnect from Linux when done.
