@@ -13,7 +13,16 @@ English · [Türkçe](README.tr.md) · [Project page](https://sarperarikan.githu
 
 [Türkçe sesli ekran kayıtları](https://sarperarikan.github.io/AccessiMind-OS/tr.html#demos) · [English narrated demos](https://sarperarikan.github.io/AccessiMind-OS/index.html#demos)
 
-Source preview. The 1.7.4 downloads below are for an earlier version.
+The Personal edition includes IBM ECI voice components and eleven add-on directories.
+
+[Downloader (get-personal.py)](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-personal.py) · [Packages and setup guide](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview) · [SHA-256](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt)
+
+Save the downloader in an empty folder. Run one of these commands there using Python 3.9 or newer. The tool downloads the parts, verifies SHA-256 checksums and joins the files.
+
+- Linux ISO and live USB — `python get-personal.py iso`
+- Windows ZIP and setup EXE — `python get-personal.py windows`
+
+For setup, keep the ZIP and EXE in the same folder with their original names. For portable use, extract the ZIP to a new folder. The installer is unsigned. Keep earlier local 1.7.6 files separate. The WSL registration is separate from 1.7.5. If you already launched a local 1.7.6 build, its registration may be reused. Extracting to a new folder does not update that Linux environment. Back up your files first and check which environment opens.
 
 - On the Linux desktop, Super (Windows key) + T focuses the taskbar and Super+B focuses the notification area. Super+Esc opens Start and Super+N opens the notification center. Native ISO installations work independently of Windows.
 - Browse with the arrow keys. Press Enter to open, Shift+F10 for actions or Delete to dismiss. Tab to Focus mode or application preferences. Focus mode hides previews. Up to 100 notifications are kept for the session.
@@ -22,7 +31,7 @@ Source preview. The 1.7.4 downloads below are for an earlier version.
 
 ## AccessiMind OS 1.7.5 · This PC and selection announcements
 
-Source preview. The 1.7.4 downloads below do not include these changes.
+These features are also included in 1.7.6 Personal.
 
 - Open This PC from the desktop or Start menu. Check disk and USB drive names, available space and capacity. Press Shift+F10 for drive actions.
 - Open Windows drives in Caja inside Linux. While connected, Linux apps can modify or delete files within your Windows permissions. Use Shift+F10 to disconnect from Linux when done.

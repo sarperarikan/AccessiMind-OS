@@ -13,7 +13,16 @@
 
 [Türkçe sesli ekran kayıtları](https://sarperarikan.github.io/AccessiMind-OS/tr.html#demos) · [English narrated demos](https://sarperarikan.github.io/AccessiMind-OS/index.html#demos)
 
-Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri önceki sürüme aittir.
+Personal sürümü IBM ECI ses bileşenlerini ve 11 eklenti dizinini içerir.
+
+[İndirme aracı (get-personal.py)](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-personal.py) · [Paketler ve kurulum kılavuzu](https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview) · [SHA-256](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt)
+
+İndirme aracını boş bir klasöre kaydedin. Python 3.9 veya üzeriyle o klasörde aşağıdaki komutlardan birini çalıştırın. Araç parçaları indirir, SHA-256 değerlerini doğrular ve birleştirir.
+
+- Linux ISO ve canlı USB — `python get-personal.py iso`
+- Windows ZIP ve kurulum EXE’si — `python get-personal.py windows`
+
+Kurulum için ZIP ve EXE dosyalarını adlarını değiştirmeden aynı klasörde tutun. Taşınabilir kullanımda ZIP’i yeni bir klasöre açın. Kurucu imzasızdır. Eski yerel 1.7.6 dosyalarını bu sürümle karıştırmayın. Bu sürüm 1.7.5’ten ayrı bir WSL kaydı kullanır. Yerel 1.7.6’yı daha önce başlattıysanız aynı kayıt yeniden kullanılabilir. Yeni klasöre çıkarmak mevcut Linux ortamını güncellemez. Önce verilerinizi yedekleyin ve hangi ortamın açıldığını kontrol edin.
 
 - Linux masaüstünde Super (Windows tuşu) ile T görev çubuğuna, B bildirim alanına gider. Super+Esc Başlat menüsünü, Super+N bildirim merkezini açar. ISO ile kurulumda Windows gerekmez.
 - Bildirimlerde oklarla gezinin. Enter ile açın, Shift+F10 ile yönetin, Delete ile silin. Tab ile Odak moduna ve uygulama ayarlarına geçin. Odak modu ön izlemeleri gizler. Oturum boyunca en fazla 100 bildirim tutulur.
@@ -22,7 +31,7 @@ Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri önceki sürüme aittir
 
 ## AccessiMind OS 1.7.5 · Bu Bilgisayar ve seçim duyuruları
 
-Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri bu değişiklikleri içermez.
+Bu özellikler 1.7.6 Personal sürümünde de bulunur.
 
 - Masaüstünden veya Başlat menüsünden Bu Bilgisayar’ı açın. Disk ve USB belleklerin adlarını, boş alanlarını ve kapasitelerini inceleyin. Sürücü işlemleri için Shift+F10’a basın.
 - Windows sürücülerini Linux içinde Caja ile açın. Bağlıyken Linux uygulamaları Windows hesabınızın izin verdiği dosyaları değiştirebilir veya silebilir. İşiniz bitince Shift+F10 ile Linux bağlantısını kesin.

@@ -2,6 +2,10 @@
 
 AccessiMind OS is an independent Debian-based project. Component names and marks belong to their respective owners. Upstream maintainers do not endorse this build.
 
+## 1.7.6 Notifications Preview Personal
+
+The Personal ISO and Windows packages include IBM ECI voice components and eleven add-on directories. The older 1.0 notice in this repository describes the original build. Consult the individual manifests and copyright files in the packages. The repository license does not grant redistribution rights to third-party components. The Nix source inventory is incomplete. Earlier local 1.7.6 builds may have identical names and different checksums. Use the [release checksums](https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt).
+
 ## Secure Boot Preview 2
 
 The older inventories below describe earlier builds. The 1.7.4 image includes IBM ECI and voice data plus eleven add-on directories. See /usr/share/doc/accessimind-os/addons.txt, the add-on manifests and /usr/share/doc/accessimind-efi in the ISO. Rights to distribute this preview were confirmed by the publisher. Do not assume permission to redistribute third-party components from the source repository license. The release overlay requires an authorized staged image and does not reconstruct proprietary files.

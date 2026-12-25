@@ -23,7 +23,7 @@
 <audio controls preload="metadata" aria-label="Türkçe başlangıç anonsu" src="assets/start-tr.wav"><a href="assets/start-tr.wav">WAV</a></audio></section>
 
 <section id="demos" aria-labelledby="demos-title">
-<small>AccessiMind OS 1.7.6 · Kaynak ön izlemesi</small>
+<small>AccessiMind OS 1.7.6 · Personal</small>
 <h2 id="demos-title">Klavyeyle adım adım</h2>
 <p>Bu iki ekran kaydı, ayrı bir Linux oturumunda örnek takvim verileriyle hazırlandı. Tuşları izleyebilmeniz için bazı adımlar yavaşlatıldı. Türkçe sentetik anlatım ve altyazı var.</p>
 <div class="row"><a href="#tours">Ekran okuyucuyu dinleyin</a><a lang="en" href="index.html#demos">English demos</a></div>
@@ -42,9 +42,16 @@
 <details><summary>Zaman damgalı anlatımı oku · Bildirimler ve odak modu</summary><ol><li><b>00:00</b> Takvimden Ankara başlıklı bir toplantı bildirimi geldi. Ön izlemeyi kaçırırsanız ne yapabilirsiniz?</li><li><b>00:07</b> Windows tuşuyla birlikte N’ye basın. Linux’ta bu kısayola Super artı N diyoruz.</li><li><b>00:13</b> Bildirim merkezi açıldı. Listede oklarla gezerken uygulama adını ve okunma durumunu kontrol edin.</li><li><b>00:20</b> Seçili bildirimin işlem menüsü için Shift ile F10 tuşlarına birlikte basın.</li><li><b>00:26</b> Aşağı okla sessize alma seçeneğine gelin. Bu kez seçmeden, Escape ile menüyü kapatacağız.</li><li><b>00:33</b> Delete ile Ankara bildirimini silin. Liste boşaldığı için odak, Odak modu kutusuna geçti.</li><li><b>00:40</b> Boşluk tuşuyla odak modunu açın. Yeni bildirimler ön izleme göstermeden listede birikecek.</li><li><b>00:47</b> Escape ile kapatın. Şimdi Bursa toplantısının bildirimi geliyor. Ekranda ön izleme belirmiyor.</li><li><b>00:55</b> Super ve N ile merkezi yeniden açın. Bursa bildirimi listede. Ayrıntılar için Enter’a basın.</li><li><b>01:03</b> Escape ile masaüstüne dönün. Ön izlemeleri geri getirmek için merkezde Tab ile Odak moduna gidip Boşluk tuşuna basın.</li></ol></details>
 </article>
 </section>
+<section id="download" aria-labelledby="personal-heading">
+<small>AccessiMind OS 1.7.6 · x86-64</small><h2 id="personal-heading">Personal ön sürümünü indirin</h2>
+<p>İndirme aracını boş bir klasöre kaydedin. Python 3.9 veya üzeriyle o klasörde aşağıdaki komutlardan birini çalıştırın. Araç parçaları indirir, SHA-256 değerlerini doğrular ve birleştirir.</p>
+<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-personal.py">İndirme aracı (get-personal.py)</a><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview">Paketler ve kurulum kılavuzu</a><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt">SHA-256</a></div>
+<ul><li>Linux ISO ve canlı USB · <code>python get-personal.py iso</code></li><li>Windows ZIP ve kurulum EXE’si · <code>python get-personal.py windows</code></li></ul>
+<p>Kurulum için ZIP ve EXE dosyalarını adlarını değiştirmeden aynı klasörde tutun. Taşınabilir kullanımda ZIP’i yeni bir klasöre açın. Kurucu imzasızdır. Eski yerel 1.7.6 dosyalarını bu sürümle karıştırmayın. Bu sürüm 1.7.5’ten ayrı bir WSL kaydı kullanır. Yerel 1.7.6’yı daha önce başlattıysanız aynı kayıt yeniden kullanılabilir. Yeni klasöre çıkarmak mevcut Linux ortamını güncellemez. Önce verilerinizi yedekleyin ve hangi ortamın açıldığını kontrol edin.</p>
+</section>
 <section id="release-notes" aria-labelledby="notifications-title">
 <h2 id="notifications-title">AccessiMind OS 1.7.6 · Bildirim merkezi ve klavye kısayolları</h2>
-<p>Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri önceki sürüme aittir. <a href="https://github.com/sarperarikan/AccessiMind-OS/tree/36ad46c233afc441e1077d57c03ff89ec9c6604c/src/aos">1.7.6 kaynak kodunu inceleyin</a>.</p>
+<p>Personal sürümü IBM ECI ses bileşenlerini ve 11 eklenti dizinini içerir. <a href="#download">Personal ön sürümünü indirin</a>. <a href="https://github.com/sarperarikan/AccessiMind-OS/tree/36ad46c233afc441e1077d57c03ff89ec9c6604c/src/aos">1.7.6 kaynak kodunu inceleyin</a>.</p>
 <ul>
 <li>Linux masaüstünde Super (Windows tuşu) ile T görev çubuğuna, B bildirim alanına gider. Super+Esc Başlat menüsünü, Super+N bildirim merkezini açar. ISO ile kurulumda Windows gerekmez.</li>
 <li>Bildirimlerde oklarla gezinin. Enter ile açın, Shift+F10 ile yönetin, Delete ile silin. Tab ile Odak moduna ve uygulama ayarlarına geçin. Odak modu ön izlemeleri gizler. Oturum boyunca en fazla 100 bildirim tutulur.</li>
@@ -54,7 +61,7 @@
 </section>
 <section aria-labelledby="selection-title">
 <h2 id="selection-title">AccessiMind OS 1.7.5 · Bu Bilgisayar ve seçim duyuruları</h2>
-<p>Kaynak kodu ön izlemesi. Aşağıdaki 1.7.4 indirmeleri bu değişiklikleri içermez.</p>
+<p>Bu özellikler 1.7.6 Personal sürümünde de bulunur.</p>
 <ul>
 <li>Masaüstünden veya Başlat menüsünden Bu Bilgisayar’ı açın. Disk ve USB belleklerin adlarını, boş alanlarını ve kapasitelerini inceleyin. Sürücü işlemleri için Shift+F10’a basın.</li>
 <li>Windows sürücülerini Linux içinde Caja ile açın. Bağlıyken Linux uygulamaları Windows hesabınızın izin verdiği dosyaları değiştirebilir veya silebilir. İşiniz bitince Shift+F10 ile Linux bağlantısını kesin.</li>
@@ -63,7 +70,7 @@
 </ul>
 </section>
 
-<section id="download" aria-labelledby="secure-title"><span id="secure-boot"></span>
+<section id="secure-boot" aria-labelledby="secure-title"><small>Önceki sürüm</small>
 <h2 id="secure-title">AccessiMind OS 1.7.4 · TouchWiz</h2>
 <p>USB için hibrit ISO’yu, taşınabilir Windows ZIP dosyasını veya Windows kurulum programını indirin. Sürümde parçaları indirip doğrulayan ve birleştiren araç bulunuyor. Windows kurulumu için aynı sürümün ZIP dosyasını kurulum programıyla aynı klasörde tutun.</p>
 <p><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-touchwiz-preview">İşletim sistemi indirmeleri ve yönergeler</a></p>

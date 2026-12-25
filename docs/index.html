@@ -23,7 +23,7 @@
 <audio controls preload="metadata" aria-label="English startup announcement" src="assets/start-en.wav"><a href="assets/start-en.wav">WAV</a></audio></section>
 
 <section id="demos" aria-labelledby="demos-title">
-<small>AccessiMind OS 1.7.6 · Source preview</small>
+<small>AccessiMind OS 1.7.6 · Personal</small>
 <h2 id="demos-title">Follow along at the keyboard</h2>
 <p>These screen recordings use sample calendar events in an isolated Linux session. Some steps are slowed down so you can follow the keys. Both videos have synthetic English narration and captions.</p>
 <div class="row"><a href="#tours">Hear the screen reader</a><a lang="tr" href="tr.html#demos">Türkçe demolar</a></div>
@@ -42,9 +42,16 @@
 <details><summary>Read the timed transcript · Notifications and Focus mode</summary><ol><li><b>00:00</b> A calendar reminder titled Ankara has arrived. What if you missed the preview?</li><li><b>00:06</b> Hold the Windows key and press N. In Linux, this shortcut is called Super plus N.</li><li><b>00:13</b> The notification center is open. Use the arrows to review the sender and read status of each item.</li><li><b>00:20</b> Press Shift + F10 to open the actions menu for the selected notification.</li><li><b>00:26</b> Move down to the mute option. This time, press Escape to leave the menu without muting the app.</li><li><b>00:33</b> Press Delete to dismiss Ankara. The list is now empty, so focus moves to the Focus mode checkbox.</li><li><b>00:41</b> Press Space to turn on Focus mode. New notifications will appear in the list without a pop-up.</li><li><b>00:48</b> Press Escape to close the center. The Bursa meeting reminder arrives without displaying a preview.</li><li><b>00:55</b> Press Super plus N again. Bursa is in the list. Press Enter to read the meeting details.</li><li><b>01:03</b> Press Escape to return to the desktop. To restore previews, reopen the center, tab to Focus mode and press Space.</li></ol></details>
 </article>
 </section>
+<section id="download" aria-labelledby="personal-heading">
+<small>AccessiMind OS 1.7.6 · x86-64</small><h2 id="personal-heading">Download the Personal preview</h2>
+<p>Save the downloader in an empty folder. Run one of these commands there using Python 3.9 or newer. The tool downloads the parts, verifies SHA-256 checksums and joins the files.</p>
+<div class="row actions"><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/get-personal.py">Downloader (get-personal.py)</a><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.6-notifications-preview">Packages and setup guide</a><a href="https://github.com/sarperarikan/AccessiMind-OS/releases/download/v1.7.6-notifications-preview/SHA256SUMS.txt">SHA-256</a></div>
+<ul><li>Linux ISO and live USB · <code>python get-personal.py iso</code></li><li>Windows ZIP and setup EXE · <code>python get-personal.py windows</code></li></ul>
+<p>For setup, keep the ZIP and EXE in the same folder with their original names. For portable use, extract the ZIP to a new folder. The installer is unsigned. Keep earlier local 1.7.6 files separate. The WSL registration is separate from 1.7.5. If you already launched a local 1.7.6 build, its registration may be reused. Extracting to a new folder does not update that Linux environment. Back up your files first and check which environment opens.</p>
+</section>
 <section id="release-notes" aria-labelledby="notifications-title">
 <h2 id="notifications-title">AccessiMind OS 1.7.6 · Notification center and keyboard shortcuts</h2>
-<p>Source preview. The 1.7.4 downloads below are for an earlier version. <a href="https://github.com/sarperarikan/AccessiMind-OS/tree/36ad46c233afc441e1077d57c03ff89ec9c6604c/src/aos">Browse the 1.7.6 source</a>.</p>
+<p>The Personal edition includes IBM ECI voice components and eleven add-on directories. <a href="#download">Download the Personal preview</a>. <a href="https://github.com/sarperarikan/AccessiMind-OS/tree/36ad46c233afc441e1077d57c03ff89ec9c6604c/src/aos">Browse the 1.7.6 source</a>.</p>
 <ul>
 <li>On the Linux desktop, Super (Windows key) + T focuses the taskbar and Super+B focuses the notification area. Super+Esc opens Start and Super+N opens the notification center. Native ISO installations work independently of Windows.</li>
 <li>Browse with the arrow keys. Press Enter to open, Shift+F10 for actions or Delete to dismiss. Tab to Focus mode or application preferences. Focus mode hides previews. Up to 100 notifications are kept for the session.</li>
@@ -54,7 +61,7 @@
 </section>
 <section aria-labelledby="selection-title">
 <h2 id="selection-title">AccessiMind OS 1.7.5 · This PC and selection announcements</h2>
-<p>Source preview. The 1.7.4 downloads below do not include these changes.</p>
+<p>These features are also included in 1.7.6 Personal.</p>
 <ul>
 <li>Open This PC from the desktop or Start menu. Check disk and USB drive names, available space and capacity. Press Shift+F10 for drive actions.</li>
 <li>Open Windows drives in Caja inside Linux. While connected, Linux apps can modify or delete files within your Windows permissions. Use Shift+F10 to disconnect from Linux when done.</li>
@@ -63,7 +70,7 @@
 </ul>
 </section>
 
-<section id="download" aria-labelledby="secure-title"><span id="secure-boot"></span>
+<section id="secure-boot" aria-labelledby="secure-title"><small>Previous version</small>
 <h2 id="secure-title">AccessiMind OS 1.7.4 · TouchWiz</h2>
 <p>Get the hybrid ISO for USB, the portable Windows ZIP or the Windows installer. The release includes a verified download and assembly tool. Windows setup needs the matching ZIP in the same folder.</p>
 <p><a class="btn" href="https://github.com/sarperarikan/AccessiMind-OS/releases/tag/v1.7.4-touchwiz-preview">OS downloads and instructions</a></p>
